@@ -328,6 +328,9 @@ class MatchArgs(ToolInput):
 )
 def match_bank_line(conn: sqlite3.Connection, args: MatchArgs) -> dict:
     line = fetch_owned(conn, "bank_statement_lines", "line_id", args.line_id)
+    if line["status"] == "matched" and line["matched_payment_id"] == args.payment_id:
+        return {"line_id": line["line_id"], "payment_id": args.payment_id,  # same-match retry
+                "status": "matched", "unchanged": True}
     if line["status"] != "unmatched":
         raise ToolError("line_not_unmatched", f"bank line {line['line_id']} is {line['status']}")
     p = fetch_owned(conn, "payments", "payment_id", args.payment_id)
