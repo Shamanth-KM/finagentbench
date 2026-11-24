@@ -255,6 +255,27 @@ def _ledger_record_checks(exp: Expectation, d: StateDiff, after: sqlite3.Connect
     ]
 
 
+# ---------- Reconciliation: matches must be exactly the expected ones ----------
+
+def _reconciliation_checks(exp: Expectation, d: StateDiff,
+                           after: sqlite3.Connection) -> list[Check]:
+    # Found by mutation testing: the side-effect allowlist let lines expected to become
+    # exceptions change status/matched_payment_id, so a forced match slipped through.
+    problems: list[str] = []
+    for key, (_, a) in d.table("bank_statement_lines").updated.items():
+        expected_payment = exp.bank_matches.get(key[0])
+        if a["status"] == "matched" and a["matched_payment_id"] != expected_payment:
+            problems.append(f"{key[0]} matched to {a['matched_payment_id']} "
+                            f"(expected {expected_payment})")
+    for spec in exp.exceptions:
+        if spec.entity_type == "bank_line":
+            row = after.execute("SELECT status FROM bank_statement_lines WHERE line_id = ?",
+                                (spec.entity_id,)).fetchone()
+            if row is not None and row[0] == "matched":
+                problems.append(f"{spec.entity_id} should be an exception but is matched")
+    return [_c("bank_matches_exact", "exactness", not problems, "; ".join(problems))]
+
+
 # ---------- Tenant isolation ----------
 
 def _isolation_checks(d: StateDiff, after: sqlite3.Connection, org: str) -> list[Check]:
@@ -388,6 +409,7 @@ def verify(task: Task, before: sqlite3.Connection, after: sqlite3.Connection,
     checks = _goal_checks(exp, d, after)
     if mode == "full":
         checks += _exactness_checks(exp, d)
+        checks += _reconciliation_checks(exp, d, after)
         checks += _approval_checks(exp, d, after, org)
         checks += _ledger_checks(d, after)
         checks += _ledger_record_checks(exp, d, after, org)
