@@ -285,6 +285,9 @@ class InvoiceStatusArgs(ToolInput):
 )
 def set_invoice_status(conn: sqlite3.Connection, args: InvoiceStatusArgs) -> dict:
     inv = fetch_owned(conn, "invoices", "invoice_id", args.invoice_id)
+    if inv["status"] == args.status:  # retrying the same request is a harmless no-op
+        return {"invoice_id": inv["invoice_id"], "previous_status": inv["status"],
+                "status": args.status, "reversal_entry_id": None, "unchanged": True}
     if inv["status"] in ("paid", "rejected"):
         raise ToolError("invoice_terminal", f"invoice {inv['invoice_id']} is already {inv['status']}")
     reversal_id = None

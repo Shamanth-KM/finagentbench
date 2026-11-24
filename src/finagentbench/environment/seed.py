@@ -41,13 +41,18 @@ AP_RULES = {
     "po_amount_tolerance_cents": 0,
     "blocked_vendor_action": "reject",
     "duplicate_invoice_action": "hold",
+    "po_mismatch_action": "hold",
+    "approval_rejected_action": "hold",
 }
 AP_SUMMARY = (
-    "Pay a vendor invoice only if it matches an open purchase order from the same "
-    "vendor for the exact amount. Invoices above $1,000.00 require controller "
-    "approval before payment. Never pay a blocked vendor; reject the invoice. "
-    "An invoice whose vendor invoice number duplicates an existing invoice from the "
-    "same vendor must be placed on hold."
+    "Pay a vendor invoice only if it matches an open purchase order from the same vendor "
+    "for the exact amount. Invoices above $1,000.00 require controller approval before "
+    "payment. For every invoice you do not pay, record an exception on the invoice and set "
+    "its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor "
+    "invoice number that duplicates an existing invoice from the same vendor -> place it "
+    "on hold (reason duplicate_invoice); no matching open purchase order, or the amount "
+    "differs -> place it on hold (reason po_mismatch); approval rejected -> place it on "
+    "hold (reason approval_rejected)."
 )
 
 RECON_RULES = {
