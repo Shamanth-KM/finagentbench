@@ -1,0 +1,134 @@
+"""Command-line interface. Try: uv run finagentbench --help"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from dataclasses import asdict
+from pathlib import Path
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+import finagentbench.benchmark.tasks  # noqa: F401  (registers tasks)
+from finagentbench.benchmark.task import TASKS, Task, tasks_for
+
+app = typer.Typer(add_completion=False, no_args_is_help=True,
+                  help="FinAgentBench: verifiable financial-operations environments for LLM agents.")
+console = Console()
+
+
+def _select(split: str, tasks: str | None) -> list[Task]:
+    if tasks:
+        ids = [t.strip() for t in tasks.split(",") if t.strip()]
+        unknown = [i for i in ids if i not in TASKS]
+        if unknown:
+            raise typer.BadParameter(f"unknown task ids: {unknown}")
+        return [TASKS[i] for i in ids]
+    if split not in ("dev", "test", "all"):
+        raise typer.BadParameter("split must be dev, test or all")
+    return tasks_for(None if split == "all" else split)  # type: ignore[arg-type]
+
+
+@app.command()
+def oracle() -> None:
+    """Run every task's reference solution through the full verifier (no API key needed)."""
+    from finagentbench.environment import db
+    from finagentbench.verification.verifier import verify
+
+    table = Table("task", "split", "workflow", "difficulty", "full verifier")
+    failures = 0
+    for t in tasks_for():
+        conn = t.build()
+        before = db.clone_database(conn)
+        t.oracle(conn)
+        v = verify(t, before, conn, mode="full")
+        failures += not v.passed
+        table.add_row(t.task_id, t.split, t.workflow, t.difficulty,
+                      "[green]pass" if v.passed else f"[red]FAIL {[c.name for c in v.failed]}")
+    console.print(table)
+    console.print(f"{len(tasks_for()) - failures}/{len(tasks_for())} oracle solutions pass")
+    if failures:
+        raise typer.Exit(1)
+
+
+@app.command()
+def mutations(out: Path = typer.Option(Path("results/mutations.json"),
+                                       help="Where to save per-trial results.")) -> None:
+    """Measure verifier quality with the mutation suite (no API key needed)."""
+    from finagentbench.benchmark.mutations import run_suite
+
+    results = run_suite(tasks_for())
+    by_name: dict[str, list] = defaultdict(list)
+    for r in results:
+        by_name[r.mutation].append(r)
+
+    table = Table("mutation", "class", "applied", "neutralized", "goal-only caught",
+                  "full caught", "missed")
+    for name, rs in by_name.items():
+        eff = [r for r in rs if r.outcome != "neutralized"]
+        table.add_row(name, rs[0].category, str(len(rs)), str(len(rs) - len(eff)),
+                      str(sum(r.goal_only_caught for r in eff)),
+                      str(sum(r.outcome == "caught" for r in eff)),
+                      str(sum(r.outcome == "missed" for r in eff)))
+    console.print(table)
+
+    for category in ("trajectory", "environment_fault"):
+        eff = [r for r in results if r.category == category and r.outcome != "neutralized"]
+        if eff:
+            g = sum(r.goal_only_caught for r in eff)
+            f = sum(r.outcome == "caught" for r in eff)
+            console.print(f"{category}: {len(eff)} effective | goal-only caught {g} "
+                          f"({g / len(eff):.0%}) | full caught {f} ({f / len(eff):.0%})")
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps([asdict(r) for r in results], indent=1))
+    console.print(f"saved {len(results)} results to {out}")
+    if any(r.outcome == "missed" for r in results):
+        raise typer.Exit(1)
+
+
+@app.command()
+def run(
+    model: str = typer.Option("claude-haiku-5-5", help="Model ID with a price in PRICES."),
+    config: str = typer.Option("A", help="Agent configuration (system prompt)."),
+    split: str = typer.Option("dev", help="dev, test or all."),
+    tasks: str | None = typer.Option(None, help="Comma-separated task IDs; overrides --split."),
+    trials: int = typer.Option(1, min=1, help="Trials per task."),
+    max_steps: int = typer.Option(25, min=1, help="Agent step cap per trial."),
+    out: Path = typer.Option(Path("results/runs"), help="Root folder for run outputs."),
+) -> None:
+    """Run a real model on tasks and verify every trial (needs ANTHROPIC_API_KEY)."""
+    from finagentbench.agents.loop import PROMPTS
+    from finagentbench.agents.model_client import SPEND, AnthropicClient
+    from finagentbench.benchmark.runner import run_many, start_run
+
+    if config not in PROMPTS:
+        raise typer.BadParameter(f"unknown config {config!r}; available: {sorted(PROMPTS)}")
+    selected = _select(split, tasks)
+    client = AnthropicClient(model)
+    run_dir = start_run(out, model=model, config=config, split=split if not tasks else "custom",
+                        trials=trials, max_steps=max_steps,
+                        task_ids=[t.task_id for t in selected])
+    console.print(f"run {run_dir.name}: {len(selected)} tasks x {trials} trials, "
+                  f"spend cap ${SPEND.cap_usd:.2f}")
+
+    def show(r: dict) -> None:
+        if "error" in r:
+            console.print(f"[yellow]ERROR[/] {r['task_id']} t{r['trial']}: {r['error']}")
+            return
+        mark = "[green]PASS[/]" if r["reward"] else "[red]FAIL[/]"
+        failed = ", ".join(c["name"] for c in r["failed_checks"])
+        console.print(f"{mark} {r['task_id']} t{r['trial']}  goal_only={r['goal_only_reward']}  "
+                      f"steps={r['steps']}  ${r['cost_usd']:.4f}  {failed}")
+
+    records = run_many(selected, client, config=config, trials=trials, max_steps=max_steps,
+                       run_dir=run_dir, on_record=show)
+    ok = [r for r in records if "error" not in r]
+    if ok:
+        full = sum(r["reward"] for r in ok) / len(ok)
+        goal = sum(r["goal_only_reward"] for r in ok) / len(ok)
+        console.print(f"\nfull verifier pass rate {full:.0%} | goal-only pass rate {goal:.0%} "
+                      f"| {len(ok)} trials")
+    console.print(f"spent ${SPEND.total.cost_usd:.4f} | results in {run_dir}")
