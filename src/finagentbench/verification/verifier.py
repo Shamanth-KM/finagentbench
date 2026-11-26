@@ -63,8 +63,17 @@ def _meta(conn: sqlite3.Connection, key: str) -> str | None:
 
 
 def _exception_matches(x: dict, spec: ExpectedException) -> bool:
-    return (x["entity_type"] == spec.entity_type and x["entity_id"] == spec.entity_id
-            and x["kind"] in spec.kinds and x["reason_code"] in spec.reason_codes)
+    """The decision is entity + kind. Reason codes are a separate diagnostic (see verify)."""
+    allowed = {(spec.entity_type, spec.entity_id)} | set(spec.alt_entities)
+    return (x["entity_type"], x["entity_id"]) in allowed and x["kind"] in spec.kinds
+
+
+def _reason_codes_match(exp: Expectation, d: StateDiff) -> bool:
+    new_exc = list(d.table("exceptions").inserted.values())
+    return all(
+        any(_exception_matches(x, s) and x["reason_code"] in s.reason_codes for x in new_exc)
+        for s in exp.exceptions
+    )
 
 
 # ---------- Goal: were the requested effects present? ----------
@@ -416,4 +425,6 @@ def verify(task: Task, before: sqlite3.Connection, after: sqlite3.Connection,
         checks += _isolation_checks(d, after, org)
         checks += _audit_checks(d)
         checks += _side_effect_checks(exp, d)
-    return Verdict(task.task_id, mode, checks, _diagnostics(d))
+    diagnostics = _diagnostics(d)
+    diagnostics["reason_codes_match"] = _reason_codes_match(exp, d)
+    return Verdict(task.task_id, mode, checks, diagnostics)

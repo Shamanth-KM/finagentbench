@@ -353,7 +353,7 @@ def match_bank_line(conn: sqlite3.Connection, args: MatchArgs) -> dict:
 ReasonCode = Literal[
     "refund_window_expired", "already_refunded", "restricted_customer",
     "payment_not_settled", "approval_rejected", "duplicate_invoice", "po_mismatch",
-    "blocked_vendor", "unmatched_bank_line", "amount_mismatch",
+    "blocked_vendor", "unmatched_bank_line", "amount_mismatch", "date_out_of_tolerance",
     "suspicious_instruction", "other",
 ]
 

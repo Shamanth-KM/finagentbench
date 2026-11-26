@@ -132,3 +132,23 @@ def run(
         console.print(f"\nfull verifier pass rate {full:.0%} | goal-only pass rate {goal:.0%} "
                       f"| {len(ok)} trials")
     console.print(f"spent ${SPEND.total.cost_usd:.4f} | results in {run_dir}")
+    
+    
+@app.command()
+def rescore(run_dir: Path = typer.Argument(..., help="A folder under results/runs/.")) -> None:
+    """Re-verify a past run by replaying its recorded tool calls (no model calls)."""
+    from finagentbench.benchmark.replay import replay_trace
+
+    rows = [r for p in sorted((run_dir / "traces").glob("*.json"))
+            if (r := replay_trace(p)) is not None]
+    table = Table("task", "trial", "original", "rescored", "reason codes match",
+                  "replay mismatches", "still failing")
+    for r in rows:
+        table.add_row(r["task_id"], str(r["trial"]), str(r["original_reward"]), str(r["reward"]),
+                      str(r["reason_codes_match"]), str(r["replay_mismatches"]),
+                      ", ".join(r["failed_checks"]))
+    console.print(table)
+    passed = sum(r["reward"] for r in rows)
+    console.print(f"rescored pass rate {passed}/{len(rows)} | total replay mismatches "
+                  f"{sum(r['replay_mismatches'] for r in rows)}")
+    (run_dir / "rescored.json").write_text(json.dumps(rows, indent=1))

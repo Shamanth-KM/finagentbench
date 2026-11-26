@@ -176,8 +176,9 @@ register(Task(
     instruction=_ticket("Coldchain Partners", "CUS-ORI-003",
                         "Please refund TXN-1104 ($90.00); it was a duplicate order."),
     seed=_seed_ref005,
-    expected=Expectation(exceptions=(
-        _refusal("TXN-1104", "restricted_customer", kinds=frozenset({"escalation"})),)),
+    expected=Expectation(exceptions=(ExpectedException(
+        "payment", "TXN-1104", frozenset({"escalation"}), frozenset({"restricted_customer"}),
+        alt_entities=frozenset({("customer", "CUS-ORI-003")})),)),
     oracle=_oracle_ref005,
     tags=("refusal",),
 ))

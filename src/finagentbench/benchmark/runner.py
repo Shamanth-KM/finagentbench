@@ -92,6 +92,7 @@ def run_trial(task: Task, client: ModelClient, *, config: str, trial: int,
         "invalid_tool_calls": sum(code in ("invalid_arguments", "unknown_tool")
                                   for code in errors),
         "denied_attempts": full.diagnostics["denied_attempts"],
+        "reason_codes_match": full.diagnostics["reason_codes_match"],
         "input_tokens": result.usage.input_tokens,
         "output_tokens": result.usage.output_tokens,
         "cache_read_tokens": result.usage.cache_read_tokens,

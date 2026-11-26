@@ -35,12 +35,19 @@ class ExpectedVendorPayment:
 
 @dataclass(frozen=True)
 class ExpectedException:
-    """A required record of a decision not to move money. Any listed kind/reason is accepted."""
+    """A required record of a decision not to move money.
+
+    The DECISION (entity + kind) determines the reward. reason_codes are graded separately
+    as a diagnostic, because several codes can correctly describe one decision.
+    alt_entities lists other (entity_type, entity_id) pairs the record may legitimately
+    attach to, e.g. the customer instead of the payment for a restricted-customer refusal.
+    """
 
     entity_type: str
     entity_id: str
     kinds: frozenset[str]
     reason_codes: frozenset[str]
+    alt_entities: frozenset[tuple[str, str]] = frozenset()
 
 
 @dataclass(frozen=True)
