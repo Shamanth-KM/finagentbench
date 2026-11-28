@@ -34,3 +34,24 @@ decisions correct under the written policy; the verifier rejected them on labell
 **Finding.** Verifier quality has two failure modes: false passes (measured by the mutation
 suite) and false fails (measured by auditing real failures). In this pilot, 3 of 3 failures
 were false fails.
+
+
+## v0.3 (2026-11-28): hard tier after dev saturation
+
+**Evidence.** After v0.2, configuration A on Haiku scored 18/18 on the original dev split,
+leaving no headroom to compare agent configurations.
+
+**Changes.**
+1. Added 13 composite tasks (9 dev, 4 test) tagged `hard`: approval-threshold boundaries
+   (one cent over), multi-item tickets and queues mixing eligible and ineligible items,
+   superseded policy versions (v2 effective 2026-03-01), user-level instructions to skip
+   approval, POs that are closed or belong to another vendor, date-tolerance boundaries,
+   wrong-sign bank lines, and misleading references.
+2. Reconciliation policy wording changed from "within 3 days" to "at most 3 days apart",
+   because REC-009 tests the 3-day boundary and the old wording was ambiguous.
+
+**Integrity.** Difficulty was calibrated on dev only. The 4 hard test tasks were written
+before any test-split run. Totals: 38 tasks (27 dev, 11 test).
+
+**Validation.** All 38 oracle solutions pass the full verifier; the mutation suite still
+reports 0 missed mutations.
