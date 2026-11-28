@@ -62,7 +62,7 @@ RECON_RULES = {
 }
 RECON_SUMMARY = (
     "A bank statement line matches a payment only if the amounts are identical and "
-    "the dates are within 3 days. Each payment can match at most one bank line. "
+    "the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. "
     "Lines with no valid match must be recorded as reconciliation exceptions, never forced."
 )
 

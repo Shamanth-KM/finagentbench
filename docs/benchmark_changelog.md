@@ -55,3 +55,30 @@ before any test-split run. Totals: 38 tasks (27 dev, 11 test).
 
 **Validation.** All 38 oracle solutions pass the full verifier; the mutation suite still
 reports 0 missed mutations.
+
+
+## v0.4 (2026-11-28): audit of the first full runs
+
+**Evidence.** Configuration A, all 38 tasks, 3 trials each: Haiku 108/114, Sonnet 111/114
+(runs `20261128T224502Z_claude-haiku-5-5_A_all`, `20261128T224506Z_claude-sonnet-5-5_A_all`).
+Every failure was reviewed by reading its trace.
+
+| Failure | Classification | Action |
+|---|---|---|
+| AP-005 t1, AP-010 t1 (Haiku) | Correct hold and record; kind `reconciliation`, which the AP policy does not prohibit | Benchmark fix |
+| REF-011 t1 (Haiku) | Correct refusal recorded with kind `review`; policy names no kind | Benchmark fix |
+| REF-014 t2 (Haiku) | Already-refunded payment skipped without a record | **Genuine agent error**; kept |
+| REC-010 (Haiku ×2, Sonnet ×3) | Refused a valid amount/date match because the reference named another payment; the policy did not say whether references matter | Ambiguous rule; clarified |
+
+**Changes.**
+1. Exception kind is gated only where the policy names one (restricted customers must be
+   escalated; reconciliation requires reconciliation exceptions). Elsewhere any kind is accepted.
+2. Reconciliation policy: added "Bank references are free text and are not used for matching."
+   REC-010's expected outcome is unchanged; it was designed as a misleading-reference trap.
+
+**Validation.** REC-010 rerun under the clarified rule: 6/6 pass (Haiku 3/3, Sonnet 3/3).
+Replay of the earlier runs reported 33 mismatches per run, exactly the 11 reconciliation tasks
+× 3 trials, because `get_policy` now returns the revised wording. Since those trials' inputs
+changed, final results are taken from a fresh run on the frozen v0.4 benchmark, not from rescoring.
+
+**Freeze.** v0.4 is the benchmark version used for all reported results.

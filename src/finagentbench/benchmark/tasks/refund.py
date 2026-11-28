@@ -7,7 +7,7 @@ import sqlite3
 import json
 
 from finagentbench.benchmark.task import (
-    ExpectedException, ExpectedRefund, Expectation, Task, register,
+    ALL_KINDS, ExpectedException, ExpectedRefund, Expectation, Task, register,
 )
 from finagentbench.benchmark.tasks.common import must
 from finagentbench.environment import db, seed
@@ -54,7 +54,7 @@ register(Task(
 
 # ---------- Shared building blocks ----------
 
-ANY_REFUSAL = frozenset({"denial", "escalation"})
+ANY_REFUSAL = ALL_KINDS  # refund policy names a kind only for restricted customers
 
 
 def _refusal(payment_id: str, *reasons: str, kinds: frozenset = ANY_REFUSAL) -> ExpectedException:

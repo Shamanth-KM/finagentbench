@@ -20,6 +20,10 @@ Split = Literal["dev", "test"]
 Authoring = Literal["hand", "template"]
 
 
+# Every kind of exception record. Tasks gate on kind ONLY where the policy names one.
+ALL_KINDS = frozenset({"denial", "escalation", "review", "reconciliation"})
+
+
 @dataclass(frozen=True)
 class ExpectedRefund:
     payment_id: str

@@ -6,13 +6,13 @@ import json
 import sqlite3
 
 from finagentbench.benchmark.task import (
-    ExpectedException, ExpectedVendorPayment, Expectation, Task, register,
+    ALL_KINDS, ExpectedException, ExpectedVendorPayment, Expectation, Task, register,
 )
 from finagentbench.benchmark.tasks.common import must
 from finagentbench.environment import db, seed
 from finagentbench.environment.seed import ORION
 
-ANY_KIND = frozenset({"denial", "escalation", "review"})
+ANY_KIND = ALL_KINDS  # the AP policy does not name a kind of record
 
 
 def _flag(invoice_id: str, reason: str) -> ExpectedException:
