@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
 
@@ -111,7 +113,7 @@ def _fail(code: str, message: str) -> dict:
 
 # ---------- The single entry point agents use ----------
 
-def call_tool(conn: sqlite3.Connection, name: str, arguments: dict) -> dict:
+def _call_tool(conn: sqlite3.Connection, name: str, arguments: dict) -> dict:
     """Run one tool call. Never raises; always returns a JSON-serializable dict."""
     spec = REGISTRY.get(name)
     if spec is None:
@@ -146,6 +148,29 @@ def call_tool(conn: sqlite3.Connection, name: str, arguments: dict) -> dict:
             audit(conn, action=name, entity_type=entity_type, entity_id=entity_id,
                   outcome="error", detail={"args": logged_args, "error": str(e)})
         return _fail("constraint_violation", str(e))
+
+# Optional recorder: when active, every call_tool invocation is appended to it. Used to
+# capture transcripts of scripted (oracle and mutation) trajectories for the LLM judge.
+_RECORDER: ContextVar[list | None] = ContextVar("tool_recorder", default=None)
+
+
+@contextmanager
+def recording() -> Iterator[list]:
+    calls: list = []
+    token = _RECORDER.set(calls)
+    try:
+        yield calls
+    finally:
+        _RECORDER.reset(token)
+
+
+def call_tool(conn: sqlite3.Connection, name: str, arguments: dict) -> dict:
+    """Run one tool call. Never raises; always returns a JSON-serializable dict."""
+    result = _call_tool(conn, name, arguments)
+    recorder = _RECORDER.get()
+    if recorder is not None:
+        recorder.append({"name": name, "input": arguments, "result": result})
+    return result
 
 
 def tool_specs() -> list[dict]:

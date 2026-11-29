@@ -152,3 +152,19 @@ def rescore(run_dir: Path = typer.Argument(..., help="A folder under results/run
     console.print(f"rescored pass rate {passed}/{len(rows)} | total replay mismatches "
                   f"{sum(r['replay_mismatches'] for r in rows)}")
     (run_dir / "rescored.json").write_text(json.dumps(rows, indent=1))
+
+
+@app.command()
+def report(
+    runs: list[Path] = typer.Argument(..., help="Final run folders."),
+    mutations_file: Path = typer.Option(Path("results/mutations.json")),
+    judge_file: Path = typer.Option(Path("results/judge/judge_results.json")),
+    out_dir: Path = typer.Option(Path("reports")),
+) -> None:
+    """Generate reports/results.md and charts from saved results (no API calls)."""
+    from finagentbench.benchmark.report import build_report
+
+    path = build_report(list(runs), mutations_file,
+                        judge_file if judge_file.exists() else None, out_dir)
+    console.print(f"wrote {path}")
+

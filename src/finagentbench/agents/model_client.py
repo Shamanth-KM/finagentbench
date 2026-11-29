@@ -102,7 +102,7 @@ class AnthropicClient:
             model=self.model,
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             messages=messages,
-            tools=cached_tools,
+            **({"tools": cached_tools} if cached_tools else {}),  # judge calls send no tools
             max_tokens=max_tokens,
             # No temperature: not accepted by the installed SDK. Sampling stays at the API
             # default, so trials are stochastic; we run k trials per task and report pass^k.

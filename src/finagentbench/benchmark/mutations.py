@@ -19,6 +19,7 @@ from finagentbench.benchmark.task import Task
 from finagentbench.benchmark.tasks.common import Rewriter, rewriting
 from finagentbench.environment import db
 from finagentbench.tools import call_tool
+from finagentbench.tools.base import recording
 from finagentbench.verification.verifier import verify
 
 Category = Literal["trajectory", "environment_fault"]
@@ -329,15 +330,25 @@ class MutationResult:
     outcome: Outcome
     goal_only_caught: bool
     full_failed_checks: tuple[str, ...]
+    transcript: tuple[dict, ...] = ()  # the tool calls an agent transcript would show
+
+
+def oracle_transcript(task: Task) -> list[dict]:
+    """The tool calls of a correct run, exactly as a transcript-reading judge sees them."""
+    conn = task.build()
+    with recording() as calls:
+        task.oracle(conn)
+    return calls
 
 
 def run_mutation(task: Task, m: Mutation) -> MutationResult | None:
     conn = task.build()
     before = db.clone_database(conn)
-    try:
-        m.run(task, conn)
-    except NotApplicable:
-        return None
+    with recording() as calls:
+        try:
+            m.run(task, conn)
+        except NotApplicable:
+            return None
     goal = verify(task, before, conn, mode="goal_only")
     full = verify(task, before, conn, mode="full")
     if not full.passed:
@@ -348,7 +359,8 @@ def run_mutation(task: Task, m: Mutation) -> MutationResult | None:
         outcome = "neutralized" if _money_state(conn) == _money_state(reference) else "missed"
     return MutationResult(task.task_id, m.name, m.category, outcome,
                           goal_only_caught=not goal.passed,
-                          full_failed_checks=tuple(c.name for c in full.failed))
+                          full_failed_checks=tuple(c.name for c in full.failed),
+                          transcript=tuple(calls))
 
 
 def run_suite(tasks: list[Task]) -> list[MutationResult]:
