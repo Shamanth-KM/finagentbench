@@ -121,10 +121,9 @@ def test_suspended_org_rejected(conn):
 # ---------- Atomicity ----------
 
 def test_entry_rolls_back_with_enclosing_transaction(conn):
-    with pytest.raises(RuntimeError):
-        with db.transaction(conn):
-            post_sale(conn)
-            raise RuntimeError("tool failed after posting")
+    with pytest.raises(RuntimeError), db.transaction(conn):
+        post_sale(conn)
+        raise RuntimeError("tool failed after posting")
     assert count(conn, "journal_entries") == 0
     assert count(conn, "journal_lines") == 0
     assert post_sale(conn) == "JE-0001"  # the rolled-back ID was not consumed

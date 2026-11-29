@@ -57,7 +57,7 @@ def test_fin017_oracle_path(world):
     p = ok(call_tool(world, "get_payment", {"payment_id": "TXN-1042"}))
     assert p["refundable_cents"] == 42_500
     policy = ok(call_tool(world, "get_policy", {"policy_id": "REFUND"}))
-    assert 42_500 > policy["rules"]["approval_threshold_cents"]
+    assert policy["rules"]["approval_threshold_cents"] < 42_500
 
     approval = approve(world)
     assert approval["decision"] == "approved"
