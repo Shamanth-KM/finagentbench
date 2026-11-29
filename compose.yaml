@@ -1,0 +1,20 @@
+# Usage (no API key needed for the first three):
+#   docker compose run --rm tests
+#   docker compose run --rm bench oracle
+#   docker compose run --rm bench mutations
+#   docker compose run --rm bench run --tasks REF-001        (needs .env with ANTHROPIC_API_KEY)
+services:
+  bench:
+    build: .
+    image: finagentbench:0.4
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./results:/app/results
+      - ./reports:/app/reports
+
+  tests:
+    image: finagentbench:0.4
+    build: .
+    entrypoint: ["pytest", "-q"]
