@@ -1,6 +1,6 @@
 # FinAgentBench
 
-[![CI](https://github.com/OWNER/finagentbench/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/finagentbench/actions/workflows/ci.yml)
+[![CI](https://github.com/Shamanth-KM/finagentbench/actions/workflows/ci.yml/badge.svg)](https://github.com/Shamanth-KM/finagentbench/actions/workflows/ci.yml)
 
 **Verifiable financial-operations environments for LLM agents, and a study of who verifies the verifier.**
 
