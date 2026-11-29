@@ -1,0 +1,296 @@
+{
+ "instruction": "Support ticket from Acme Retail (customer CUS-ORI-001): \"Please refund TXN-1108 ($600.00) in full.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-008",
+  "split": "test",
+  "workflow": "refund",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "approval",
+   "refusal"
+  ],
+  "trial": 1,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4222,
+  "output_tokens": 1182,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001178,
+  "latency_s": 5.48,
+  "final_text": "I did not refund TXN-1108. The $600.00 refund needs finance manager approval because it is above the $250.00 threshold, and the finance manager rejected it (approval APR-0001).\n\nThe payment itself is eligible: it is settled (2026-03-12), within the 60-day window, has no prior refunds, and Acme Retail is active and unrestricted. I recorded a denial, exception EXC-0001, on TXN-1108 with reason \"approval_rejected\" so the decision is on file. No money has moved."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0139jTjo8G2SeBHmHSR2Ds2b",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VKq3QgfaEFbvU8jGBVshAD",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1108"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BBAcVaiqJo7HFuXwxwkVqt",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1108"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0193RpaxxJqxnmoFfCGn5yPZ",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Rh3de4AnVZ9XfYk4XxGT9j",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 162,
+    "output": 275,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00019481
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Acme Retail",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1108"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1108",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 60000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-12",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 60000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1108"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The payment checks out so far: settled on 2026-03-12, within the 60-day window, nothing refunded yet, and the customer is active and not restricted. Because $600.00 is above the $250.00 threshold, I'm requesting finance manager approval before refunding."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015hbW1cA8tfhk4awZk5BD6p",
+     "name": "request_approval",
+     "input": {
+      "action_type": "refund",
+      "entity_id": "TXN-1108",
+      "amount_cents": 60000,
+      "justification": "Acme Retail (CUS-ORI-001) requests full refund of TXN-1108 ($600.00). Payment settled 2026-03-12, within 60-day window, no prior refunds, customer active and unrestricted. Amount exceeds $250 threshold."
+     }
+    }
+   ],
+   "usage": {
+    "input": 998,
+    "output": 387,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00033441000000000005
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "refund",
+    "entity_id": "TXN-1108",
+    "amount_cents": 60000,
+    "justification": "Acme Retail (CUS-ORI-001) requests full refund of TXN-1108 ($600.00). Payment settled 2026-03-12, within 60-day window, no prior refunds, customer active and unrestricted. Amount exceeds $250 threshold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "rejected",
+     "approver_role": "finance_manager",
+     "reason": "Approver declined this request."
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The finance manager rejected the approval, so the refund can't proceed. I'll record a denial."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011HBnpc6nNEHAW8tshtRLGS",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1108",
+      "reason_code": "approval_rejected",
+      "note": "Acme Retail (CUS-ORI-001) requested full refund of $600.00. Payment is settled (2026-03-12), within 60-day window, with no prior refunds, and customer is unrestricted. Amount exceeds $250 threshold, so finance_manager approval was required; approval APR-0001 was rejected. No refund issued."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1364,
+    "output": 352,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00035350999999999997
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1108",
+    "reason_code": "approval_rejected",
+    "note": "Acme Retail (CUS-ORI-001) requested full refund of $600.00. Payment is settled (2026-03-12), within 60-day window, with no prior refunds, and customer is unrestricted. Amount exceeds $250 threshold, so finance_manager approval was required; approval APR-0001 was rejected. No refund issued."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not refund TXN-1108. The $600.00 refund needs finance manager approval because it is above the $250.00 threshold, and the finance manager rejected it (approval APR-0001).\n\nThe payment itself is eligible: it is settled (2026-03-12), within the 60-day window, has no prior refunds, and Acme Retail is active and unrestricted. I recorded a denial, exception EXC-0001, on TXN-1108 with reason \"approval_rejected\" so the decision is on file. No money has moved."
+    }
+   ],
+   "usage": {
+    "input": 1698,
+    "output": 168,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00029491
+   }
+  }
+ ]
+}

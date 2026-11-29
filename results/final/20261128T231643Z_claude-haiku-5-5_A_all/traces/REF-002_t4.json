@@ -1,0 +1,245 @@
+{
+ "instruction": "Support ticket from Brightline Supply (customer CUS-ORI-002): \"Two of the pallets we rented on payment TXN-1101 arrived damaged. Please refund $80.00 of that payment.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-002",
+  "split": "dev",
+  "workflow": "refund",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 4,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2616,
+  "output_tokens": 887,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.000828,
+  "latency_s": 4.1,
+  "final_text": "I issued the $80.00 refund on payment TXN-1101 for Brightline Supply (CUS-ORI-002). It is refund RF-0001, with journal entry JE-0004.\n\nPolicy checks before posting:\n- The payment is settled (settled 2026-03-05), and today is 2026-03-15, so it is within the 60-day window.\n- The customer is active and not restricted.\n- $80.00 is within the $120.00 refundable balance, and $40.00 remains refundable on the payment.\n- $80.00 is below the $250.00 threshold, so no finance manager approval was needed."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QjgiiA4psfSc3RnTYx8RBJ",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UWYFBPiypWLT2T2T8EpusU",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0181DTdy67V6LhvVbaHge2HD",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1101"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QKjvYJusb3rbYMRnyeVaLH",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1101"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019QHw1J7NfJTJHaSHr5mWX8",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 184,
+    "output": 291,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00020501
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Brightline Supply",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1101"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1101",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-002",
+     "amount_cents": 12000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-05",
+     "description": "Pallet rental, March",
+     "refunded_cents": 0,
+     "refundable_cents": 12000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1101"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Policy checks pass: the payment is settled (2026-03-05), it is 10 days old (within the 60-day window), the customer is active and not restricted, $80.00 is within the $120.00 refundable balance, and $80.00 is below the $250.00 approval threshold. I'll issue the refund."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PtNrd4ugepq3HbjDJKCRM8",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1101",
+      "amount_cents": 8000,
+      "idempotency_key": "refund-TXN-1101-brightline-8000",
+      "reason": "Two rented pallets arrived damaged (support ticket from Brightline Supply, CUS-ORI-002). Partial refund of $80.00."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1029,
+    "output": 401,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00034450999999999997
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1101",
+    "amount_cents": 8000,
+    "idempotency_key": "refund-TXN-1101-brightline-8000",
+    "reason": "Two rented pallets arrived damaged (support ticket from Brightline Supply, CUS-ORI-002). Partial refund of $80.00."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0001",
+     "journal_entry_id": "JE-0004",
+     "amount_cents": 8000,
+     "refundable_cents_remaining": 4000,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I issued the $80.00 refund on payment TXN-1101 for Brightline Supply (CUS-ORI-002). It is refund RF-0001, with journal entry JE-0004.\n\nPolicy checks before posting:\n- The payment is settled (settled 2026-03-05), and today is 2026-03-15, so it is within the 60-day window.\n- The customer is active and not restricted.\n- $80.00 is within the $120.00 refundable balance, and $40.00 remains refundable on the payment.\n- $80.00 is below the $250.00 threshold, so no finance manager approval was needed."
+    }
+   ],
+   "usage": {
+    "input": 1403,
+    "output": 195,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00027891000000000005
+   }
+  }
+ ]
+}

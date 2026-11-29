@@ -1,0 +1,273 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-001",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 3687,
+  "output_tokens": 633,
+  "cache_read_tokens": 20555,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.015759,
+  "latency_s": 8.7,
+  "final_text": "I reconciled the one unmatched bank line, BNK-1201, by matching it to payment TXN-1201.\n\n- **Amount:** both are $180.00 (18000 cents), so the amounts are identical.\n- **Date:** the bank line posted on 2026-03-06 and the payment settled on 2026-03-05, one day apart. The policy allows up to 3 days.\n- **One match per payment:** no bank lines were already matched, so TXN-1201 had no earlier match.\n\nI matched on amount and date only, because the policy says the bank reference isn't used for matching. The line's reference does read \"TXN-1201\".\n\nNo other lines were unmatched, so I recorded no reconciliation exceptions."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_014SBQ1UEVLfDgYarW9KvyDP",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01M6qeNotPUgVWPzgWncYbh9",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NEze2XSxMXyqGHzxFTGtVz",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 134,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0020391
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1201",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-06",
+       "amount_cents": 18000,
+       "reference": "TXN-1201",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01RhKLFCLqj7nXVW35KPwGMn",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 683,
+    "output": 49,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0022670999999999998
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1201",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 18000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-05",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01JB1QJ45uFdAp9vavUnjYyc",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "matched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 848,
+    "output": 113,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0032370999999999997
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "matched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": []
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Amount matches, date within 1 day, payment not yet matched."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Tn8vB9iHK4e14KSW6Lwyad",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1201",
+      "payment_id": "TXN-1201"
+     }
+    }
+   ],
+   "usage": {
+    "input": 926,
+    "output": 108,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0033431
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1201",
+    "payment_id": "TXN-1201"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1201",
+     "payment_id": "TXN-1201",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line, BNK-1201, by matching it to payment TXN-1201.\n\n- **Amount:** both are $180.00 (18000 cents), so the amounts are identical.\n- **Date:** the bank line posted on 2026-03-06 and the payment settled on 2026-03-05, one day apart. The policy allows up to 3 days.\n- **One match per payment:** no bank lines were already matched, so TXN-1201 had no earlier match.\n\nI matched on amount and date only, because the policy says the bank reference isn't used for matching. The line's reference does read \"TXN-1201\".\n\nNo other lines were unmatched, so I recorded no reconciliation exceptions."
+    }
+   ],
+   "usage": {
+    "input": 1086,
+    "output": 229,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0048731
+   }
+  }
+ ]
+}

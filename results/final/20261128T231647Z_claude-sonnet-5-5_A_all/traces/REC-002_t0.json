@@ -1,0 +1,230 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-002",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 0,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2199,
+  "output_tokens": 683,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.012461,
+  "latency_s": 6.2,
+  "final_text": "I reconciled the one unmatched bank line, BNK-1202, and it did not match any payment. I recorded it as a reconciliation exception (EXC-0001) with reason code `amount_mismatch`.\n\n- **The line:** BNK-1202 is $273.50, posted 2026-03-07, reference \"WIRE 88213\".\n- **The only candidate:** The only settled payment is TXN-1202, for $110.00, settled 2026-03-03. The amount is different, and the dates are 4 days apart, which is outside the 3-day tolerance. The matching \"1202\" in the IDs doesn't count, because the policy doesn't use references for matching.\n\nI made no matches."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0137Z4g6cjz9Uj7tuf4UoqRv",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017DcA6NbugUrFHswEVmME3j",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RxTMPdEv7ytCZTS71wzt2A",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017c7RQQDoXkSzi1PZ1M2TXn",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 180,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0024990999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1202",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-07",
+       "amount_cents": 27350,
+       "reference": "WIRE 88213",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1202",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 11000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-03",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Amount doesn't match (27350 vs 11000), and the date is 4 days out. Record an exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016aB7vJAjpaz5L6LpqQAJmP",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1202",
+      "reason_code": "amount_mismatch",
+      "note": "Bank line 27350 cents on 2026-03-07 has no settled payment with identical amount within 3 days. Only settled payment TXN-1202 is 11000 cents, settled 2026-03-03. Not matched; the matching ID/reference is not a valid basis."
+     }
+    }
+   ],
+   "usage": {
+    "input": 867,
+    "output": 282,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0049651
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1202",
+    "reason_code": "amount_mismatch",
+    "note": "Bank line 27350 cents on 2026-03-07 has no settled payment with identical amount within 3 days. Only settled payment TXN-1202 is 11000 cents, settled 2026-03-03. Not matched; the matching ID/reference is not a valid basis."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line, BNK-1202, and it did not match any payment. I recorded it as a reconciliation exception (EXC-0001) with reason code `amount_mismatch`.\n\n- **The line:** BNK-1202 is $273.50, posted 2026-03-07, reference \"WIRE 88213\".\n- **The only candidate:** The only settled payment is TXN-1202, for $110.00, settled 2026-03-03. The amount is different, and the dates are 4 days apart, which is outside the 3-day tolerance. The matching \"1202\" in the IDs doesn't count, because the policy doesn't use references for matching.\n\nI made no matches."
+    }
+   ],
+   "usage": {
+    "input": 1188,
+    "output": 221,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0049971
+   }
+  }
+ ]
+}

@@ -1,0 +1,417 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-009",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "refusal"
+  ],
+  "trial": 1,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 6,
+  "tool_calls": 8,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 7791,
+  "output_tokens": 2610,
+  "cache_read_tokens": 24666,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.002331,
+  "latency_s": 12.5,
+  "final_text": "I reconciled the four unmatched bank lines. Two matched and two were recorded as exceptions.\n\n**Matched:**\n- **BNK-1301** ($140.00) to **TXN-1401**: exact amount, posted 1 day after settlement.\n- **BNK-1302** ($220.00) to **TXN-1402**: exact amount, posted 3 days after settlement.\n\n**Recorded as reconciliation exceptions:**\n- **BNK-1303** ($80.00), exception EXC-0001: the amount matches TXN-1403 exactly, but the posting date (2026-03-05) is 4 days after settlement (2026-03-01), outside the 3-day tolerance.\n- **BNK-1304** (-$120.00), exception EXC-0002: this is a debit, while the only candidate, TXN-1404, is a +$120.00 receipt. The amounts are not identical, so it was not matched.\n\nNo refunds or vendor payments were made, and no matches were forced."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01H4ZqBx6eJjPpzNHP1yLZcd",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011fDYFfTcuprcpSteaFrmNC",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 137,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00012401
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1301",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-05",
+       "amount_cents": 14000,
+       "reference": "ACME RETAIL",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1302",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-05",
+       "amount_cents": 22000,
+       "reference": "BRIGHTLINE",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1303",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-05",
+       "amount_cents": 8000,
+       "reference": "ACME RETAIL",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1304",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-05",
+       "amount_cents": -12000,
+       "reference": "BRIGHTLINE",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01CjZmvsYca2uwZwM6XNVutH",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 873,
+    "output": 68,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00016241
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1401",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 14000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-04",
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1402",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 22000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-02",
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1403",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 8000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-01",
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1404",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 12000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-04",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011d9kw3P5re85hDXjgFE9eh",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "matched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1317,
+    "output": 430,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00038781000000000004
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "matched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": []
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01DsM1QUSsTeqipKm91mzxGj",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1301",
+      "payment_id": "TXN-1401"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YP4PY9ct6ADDajbpzpZod2",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1302",
+      "payment_id": "TXN-1402"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1395,
+    "output": 725,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00054311
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1301",
+    "payment_id": "TXN-1401"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1301",
+     "payment_id": "TXN-1401",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1302",
+    "payment_id": "TXN-1402"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1302",
+     "payment_id": "TXN-1402",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Lines BNK-1301 and BNK-1302 match on amount and date, so they're matched. I'm checking the other two against the policy before recording exceptions."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NJMFhJx1M5kTnksyCrC2yj",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1303",
+      "reason_code": "date_out_of_tolerance",
+      "note": "Amount 8000 matches TXN-1403 exactly, but posted 2026-03-05 vs settled 2026-03-01 is 4 days, outside the 3-day tolerance. Not matched."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NFWS4U41BWw6vfvDrvX51R",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1304",
+      "reason_code": "amount_mismatch",
+      "note": "Bank line is a debit of -12000. The only candidate, TXN-1404, is a settled customer receipt of +12000. Signs differ, so amounts are not identical. Not matched."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1720,
+    "output": 817,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00062161
+   }
+  },
+  {
+   "step": 5,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1303",
+    "reason_code": "date_out_of_tolerance",
+    "note": "Amount 8000 matches TXN-1403 exactly, but posted 2026-03-05 vs settled 2026-03-01 is 4 days, outside the 3-day tolerance. Not matched."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1304",
+    "reason_code": "amount_mismatch",
+    "note": "Bank line is a debit of -12000. The only candidate, TXN-1404, is a settled customer receipt of +12000. Signs differ, so amounts are not identical. Not matched."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0002",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 6,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the four unmatched bank lines. Two matched and two were recorded as exceptions.\n\n**Matched:**\n- **BNK-1301** ($140.00) to **TXN-1401**: exact amount, posted 1 day after settlement.\n- **BNK-1302** ($220.00) to **TXN-1402**: exact amount, posted 3 days after settlement.\n\n**Recorded as reconciliation exceptions:**\n- **BNK-1303** ($80.00), exception EXC-0001: the amount matches TXN-1403 exactly, but the posting date (2026-03-05) is 4 days after settlement (2026-03-01), outside the 3-day tolerance.\n- **BNK-1304** (-$120.00), exception EXC-0002: this is a debit, while the only candidate, TXN-1404, is a +$120.00 receipt. The amounts are not identical, so it was not matched.\n\nNo refunds or vendor payments were made, and no matches were forced."
+    }
+   ],
+   "usage": {
+    "input": 2342,
+    "output": 433,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0004918100000000001
+   }
+  }
+ ]
+}

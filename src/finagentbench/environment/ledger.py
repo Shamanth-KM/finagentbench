@@ -99,7 +99,7 @@ def post_entry(
         conn.executemany(
             "INSERT INTO journal_lines (entry_id, org_id, gl_code, debit_cents, credit_cents) "
             "VALUES (?, ?, ?, ?, ?)",
-            [(entry_id, org_id, l.gl_code, l.debit_cents, l.credit_cents) for l in lines],
+            [(entry_id, org_id, ln.gl_code, ln.debit_cents, ln.credit_cents) for ln in lines],
         )
     return entry_id
 

@@ -55,7 +55,7 @@ def _rows(conn: sqlite3.Connection, table: str, pk: list[str]) -> dict[Key, dict
     names = [d[0] for d in cur.description]
     out: dict[Key, dict] = {}
     for raw in cur:
-        row = dict(zip(names, raw))
+        row = dict(zip(names, raw, strict=False))
         out[tuple(row[c] for c in pk)] = row
     return out
 

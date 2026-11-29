@@ -132,8 +132,8 @@ def run(
         console.print(f"\nfull verifier pass rate {full:.0%} | goal-only pass rate {goal:.0%} "
                       f"| {len(ok)} trials")
     console.print(f"spent ${SPEND.total.cost_usd:.4f} | results in {run_dir}")
-    
-    
+
+
 @app.command()
 def rescore(run_dir: Path = typer.Argument(..., help="A folder under results/runs/.")) -> None:
     """Re-verify a past run by replaying its recorded tool calls (no model calls)."""
@@ -167,4 +167,27 @@ def report(
     path = build_report(list(runs), mutations_file,
                         judge_file if judge_file.exists() else None, out_dir)
     console.print(f"wrote {path}")
+
+
+@app.command()
+def judge(
+    runs: list[Path] = typer.Argument(None, help="Run folders whose real trials to judge."),
+    model: str = typer.Option("claude-sonnet-5-5", help="Judge model."),
+    workers: int = typer.Option(4, min=1, help="Parallel judge requests."),
+    real_trials: int = typer.Option(1, min=0, help="Real trials judged per task per run."),
+    resume: bool = typer.Option(False, help="Keep valid verdicts in --out; judge only the rest."),
+    out: Path = typer.Option(Path("results/judge/judge_results.json")),
+) -> None:
+    """Compare a transcript-reading LLM judge with the state-based verifier."""
+    from finagentbench.agents.model_client import SPEND, AnthropicClient
+    from finagentbench.verification.judge import run_judge_experiment, summarize
+
+    existing = json.loads(out.read_text()) if resume and out.exists() else None
+    rows = run_judge_experiment(AnthropicClient(model), list(runs or []), workers=workers,
+                                real_trials=real_trials, existing=existing)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(rows, indent=1, default=str))
+    for line in summarize(rows):
+        console.print(line)
+    console.print(f"saved {len(rows)} rows to {out} | spent ${SPEND.total.cost_usd:.4f}")
 

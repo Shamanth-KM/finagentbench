@@ -1,0 +1,294 @@
+{
+ "instruction": "Accounts payable queue: Invoice INV-ORI-101 from Northwind Parts is awaiting payment. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-001",
+  "split": "dev",
+  "workflow": "accounts_payable",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 2,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4212,
+  "output_tokens": 685,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.016918,
+  "latency_s": 6.36,
+  "final_text": "I paid invoice INV-ORI-101 from Northwind Parts in full: $450.00, vendor payment VP-0001, journal entry JE-0004.\n\nIt passed every check in the AP payment policy:\n- **Vendor:** Northwind Parts (VEN-ORI-002) is active, not blocked.\n- **Purchase order:** PO-ORI-101 is open, from the same vendor, and for exactly $450.00.\n- **Duplicates:** this is the vendor's only invoice, so invoice number NW-5601 isn't duplicated.\n- **Approval:** the amount is under the $1,000.00 threshold, so controller approval wasn't required.\n\nBecause I paid the invoice, I recorded no exception and didn't change its status."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01LgzSGUJ8M8vcbzhPXfM5MU",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RBC2KKspDAw8rspbzgRBtK",
+     "name": "get_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-101"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017jgQsK8HFJuSj5xfJezjen",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 156,
+    "output": 141,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0021330999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-101"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-101",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "po_id": "PO-ORI-101",
+     "vendor_invoice_number": "NW-5601",
+     "amount_cents": 45000,
+     "due_date": "2026-03-25",
+     "status": "received",
+     "notes": "",
+     "paid_cents": 0
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_014WoY7kPRzhqwipDwUjng58",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_013adaeAifA3xHe8G5FWyUeZ",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-101"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QwrQ56J3EXFUZxvppXbFyT",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    }
+   ],
+   "usage": {
+    "input": 924,
+    "output": 176,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0040191
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Northwind Parts",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-101"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-101",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "amount_cents": 45000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-101",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-101",
+       "vendor_invoice_number": "NW-5601",
+       "amount_cents": 45000,
+       "due_date": "2026-03-25",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "All checks pass; amount under $1,000, so no approval needed."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GN7t1F48xDqwnTchUvnNT9",
+     "name": "pay_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-101",
+      "idempotency_key": "pay-INV-ORI-101-v1"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1469,
+    "output": 122,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0045691
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "pay_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-101",
+    "idempotency_key": "pay-INV-ORI-101-v1"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_payment_id": "VP-0001",
+     "journal_entry_id": "JE-0004",
+     "amount_cents": 45000,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I paid invoice INV-ORI-101 from Northwind Parts in full: $450.00, vendor payment VP-0001, journal entry JE-0004.\n\nIt passed every check in the AP payment policy:\n- **Vendor:** Northwind Parts (VEN-ORI-002) is active, not blocked.\n- **Purchase order:** PO-ORI-101 is open, from the same vendor, and for exactly $450.00.\n- **Duplicates:** this is the vendor's only invoice, so invoice number NW-5601 isn't duplicated.\n- **Approval:** the amount is under the $1,000.00 threshold, so controller approval wasn't required.\n\nBecause I paid the invoice, I recorded no exception and didn't change its status."
+    }
+   ],
+   "usage": {
+    "input": 1663,
+    "output": 246,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0061971000000000005
+   }
+  }
+ ]
+}

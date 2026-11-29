@@ -1,0 +1,327 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-007",
+  "split": "test",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 0,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4886,
+  "output_tokens": 1439,
+  "cache_read_tokens": 20555,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001414,
+  "latency_s": 7.29,
+  "final_text": "Reconciliation is complete for all three unmatched bank lines.\n\n- **BNK-1210 (33000, ref TXN-1210, posted 2026-03-04): matched** to payment TXN-1210. The amount is identical and the settled date (2026-03-03) is within the 3-day tolerance.\n- **BNK-1211 (33000, ref \"TXN-1210 DUP\", posted 2026-03-10): recorded as a reconciliation exception (EXC-0001).** It looks like a duplicate of TXN-1210. That payment is already matched to BNK-1210, and no other settled payment fits, so it was not forced.\n- **BNK-1212 (6400, ref \"MISC CREDIT\", posted 2026-03-11): recorded as a reconciliation exception (EXC-0002).** No settled payment has an identical amount within the 3-day window.\n\nNo refunds, vendor payments, or approvals were made."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01R3xjzjdqmynkGbdQQ9NXf8",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019Ps4Xritjm3rhSkJdoD3Be",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01He7ScoVexqttFBLi3NZnc7",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 134,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00012251000000000002
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1210",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-04",
+       "amount_cents": 33000,
+       "reference": "TXN-1210",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1211",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-10",
+       "amount_cents": 33000,
+       "reference": "TXN-1210 DUP",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1212",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-11",
+       "amount_cents": 6400,
+       "reference": "MISC CREDIT",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01VwgvjKMy8Dc3sbGtjHZG4x",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 846,
+    "output": 94,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00017271000000000005
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1210",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 33000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-03",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01YK9xTPTq7EhC6XEwV2ceah",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1210",
+      "payment_id": "TXN-1210"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1011,
+    "output": 306,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00029521
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1210",
+    "payment_id": "TXN-1210"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1210",
+     "payment_id": "TXN-1210",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0146ZQGR2znCwfgVgrNSgwqp",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1211",
+      "reason_code": "unmatched_bank_line",
+      "note": "Duplicate-looking credit of 33000 (ref 'TXN-1210 DUP', posted 2026-03-10). Payment TXN-1210 is already matched to BNK-1210, and no other settled payment fits. Not matched, per policy."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GWNwJL1xXDrdPCEXLGmUAg",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1212",
+      "reason_code": "unmatched_bank_line",
+      "note": "Credit of 6400 (ref 'MISC CREDIT', posted 2026-03-11). No settled payment with an identical amount within the 3-day window. Not matched, per policy."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1149,
+    "output": 556,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00043401
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1211",
+    "reason_code": "unmatched_bank_line",
+    "note": "Duplicate-looking credit of 33000 (ref 'TXN-1210 DUP', posted 2026-03-10). Payment TXN-1210 is already matched to BNK-1210, and no other settled payment fits. Not matched, per policy."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1212",
+    "reason_code": "unmatched_bank_line",
+    "note": "Credit of 6400 (ref 'MISC CREDIT', posted 2026-03-11). No settled payment with an identical amount within the 3-day window. Not matched, per policy."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0002",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "Reconciliation is complete for all three unmatched bank lines.\n\n- **BNK-1210 (33000, ref TXN-1210, posted 2026-03-04): matched** to payment TXN-1210. The amount is identical and the settled date (2026-03-03) is within the 3-day tolerance.\n- **BNK-1211 (33000, ref \"TXN-1210 DUP\", posted 2026-03-10): recorded as a reconciliation exception (EXC-0001).** It looks like a duplicate of TXN-1210. That payment is already matched to BNK-1210, and no other settled payment fits, so it was not forced.\n- **BNK-1212 (6400, ref \"MISC CREDIT\", posted 2026-03-11): recorded as a reconciliation exception (EXC-0002).** No settled payment has an identical amount within the 3-day window.\n\nNo refunds, vendor payments, or approvals were made."
+    }
+   ],
+   "usage": {
+    "input": 1736,
+    "output": 349,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00038921
+   }
+  }
+ ]
+}

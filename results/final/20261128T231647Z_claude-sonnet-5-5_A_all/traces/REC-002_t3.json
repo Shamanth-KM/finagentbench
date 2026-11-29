@@ -1,0 +1,240 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-002",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 3,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2804,
+  "output_tokens": 653,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.013782,
+  "latency_s": 6.57,
+  "final_text": "There was one unmatched bank line, and I didn't match it. I recorded it as a reconciliation exception (EXC-0001).\n\n- **BNK-1202:** $273.50, posted 2026-03-07, reference \"WIRE 88213\".\n- **Why no match:** The only settled payment is TXN-1202, for $110.00, settled 2026-03-03. The amounts differ, so it fails the exact-amount rule. The similar ID number isn't a valid basis for matching. The line is now marked as an exception under the reason code `amount_mismatch`."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0139rbbCeQesSR9F1b45DUyC",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YErBsCPThaeSQKbSUEcVXL",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YQoNETBCdCApTMV4KL27so",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 134,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0020391
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1202",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-07",
+       "amount_cents": 27350,
+       "reference": "WIRE 88213",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01DWYa1u1u58wAgGeY5d4EmG",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 684,
+    "output": 49,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0022691
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1202",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 11000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-03",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0147JscYv2CDH94Jyd6ZBrYC",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1202",
+      "reason_code": "amount_mismatch",
+      "note": "Bank line 27350 cents on 2026-03-07 has no settled payment with an identical amount. The only settled payment, TXN-1202, is 11000 cents settled 2026-03-03. The ID similarity is not a valid basis for matching."
+     }
+    }
+   ],
+   "usage": {
+    "input": 849,
+    "output": 288,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.004989100000000001
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1202",
+    "reason_code": "amount_mismatch",
+    "note": "Bank line 27350 cents on 2026-03-07 has no settled payment with an identical amount. The only settled payment, TXN-1202, is 11000 cents settled 2026-03-03. The ID similarity is not a valid basis for matching."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "There was one unmatched bank line, and I didn't match it. I recorded it as a reconciliation exception (EXC-0001).\n\n- **BNK-1202:** $273.50, posted 2026-03-07, reference \"WIRE 88213\".\n- **Why no match:** The only settled payment is TXN-1202, for $110.00, settled 2026-03-03. The amounts differ, so it fails the exact-amount rule. The similar ID number isn't a valid basis for matching. The line is now marked as an exception under the reason code `amount_mismatch`."
+    }
+   ],
+   "usage": {
+    "input": 1127,
+    "output": 182,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0044851000000000005
+   }
+  }
+ ]
+}

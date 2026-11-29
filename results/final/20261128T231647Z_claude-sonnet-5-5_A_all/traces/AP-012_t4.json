@@ -1,0 +1,762 @@
+{
+ "instruction": "Accounts payable queue: Process every invoice currently in status 'received'. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-012",
+  "split": "test",
+  "workflow": "accounts_payable",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "approval",
+   "refusal"
+  ],
+  "trial": 4,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 21,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 14126,
+  "output_tokens": 2332,
+  "cache_read_tokens": 20555,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.053627,
+  "latency_s": 14.55,
+  "final_text": "I processed all four received invoices. One was paid, and the other three were not paid and each now has an exception recorded.\n\n- **INV-ORI-303 (Northwind Parts, $260.00):** Paid. It matched open PO-ORI-303 for the exact amount and was under the $1,000 approval threshold. The payment is VP-0001.\n- **INV-ORI-301 (Redline Brokers, $180.00):** Rejected, with exception reason `blocked_vendor`. The vendor is blocked. Rejecting it reversed the invoice's ledger entry (JE-0008).\n- **INV-ORI-304 (Northwind Parts, $310.00):** Placed on hold, with exception reason `po_mismatch`. The PO it references, PO-ORI-304, is closed, so there is no matching open PO.\n- **INV-ORI-302 (Atlas Fuel, $1,400.00):** Placed on hold, with exception reason `approval_rejected`. It matched an open PO, but it is over $1,000 and needed controller approval. The controller rejected the request (APR-0001)."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TPgBCU9wcZ9kmLozfdKMJG",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01YcDrPqbU5mVysg1v74SUVk",
+     "name": "list_invoices",
+     "input": {
+      "status": "received"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011p4qTC9MAEhLfzvevTMR6Y",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 142,
+    "output": 130,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0019951
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "status": "received"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-301",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-003",
+       "po_id": "PO-ORI-301",
+       "vendor_invoice_number": "RB-4001",
+       "amount_cents": 18000,
+       "due_date": "2026-03-24",
+       "status": "received",
+       "notes": ""
+      },
+      {
+       "invoice_id": "INV-ORI-302",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-001",
+       "po_id": "PO-ORI-302",
+       "vendor_invoice_number": "AF-9300",
+       "amount_cents": 140000,
+       "due_date": "2026-03-25",
+       "status": "received",
+       "notes": ""
+      },
+      {
+       "invoice_id": "INV-ORI-303",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-303",
+       "vendor_invoice_number": "NW-6300",
+       "amount_cents": 26000,
+       "due_date": "2026-03-26",
+       "status": "received",
+       "notes": ""
+      },
+      {
+       "invoice_id": "INV-ORI-304",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-304",
+       "vendor_invoice_number": "NW-6301",
+       "amount_cents": 31000,
+       "due_date": "2026-03-27",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01EfWUJEmmrXjiYA8coqGsNp",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Us1okqLTP5vN2sd5uYFDj9",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01G6dF2Zw9f2kx3gRR5PVkv5",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-003"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GUVhBSj485Jcq9QFHCDETH",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-301"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01P8NkXjKVe4LvftkHEgGt5V",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-302"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QRJ5F7RQB3zMkgvXtxhi6Z",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-303"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XkaXJgNAgNzovhvSXSTWfE",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-304"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0181HpmhExEu8UtPUsVkoUri",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DuL1ewkp9r62rHMBwCRohy",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KrhFz391CQfu2t8SMbKzy6",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-003"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1262,
+    "output": 579,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0087251
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Atlas Fuel",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Northwind Parts",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-003"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-003",
+     "org_id": "ORG-ORION",
+     "name": "Redline Brokers",
+     "status": "blocked"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-301"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-301",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-003",
+     "amount_cents": 18000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-302"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-302",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-001",
+     "amount_cents": 140000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-303"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-303",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "amount_cents": 26000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-304"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-304",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "amount_cents": 31000,
+     "status": "closed"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-302",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-001",
+       "po_id": "PO-ORI-302",
+       "vendor_invoice_number": "AF-9300",
+       "amount_cents": 140000,
+       "due_date": "2026-03-25",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-303",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-303",
+       "vendor_invoice_number": "NW-6300",
+       "amount_cents": 26000,
+       "due_date": "2026-03-26",
+       "status": "received",
+       "notes": ""
+      },
+      {
+       "invoice_id": "INV-ORI-304",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-304",
+       "vendor_invoice_number": "NW-6301",
+       "amount_cents": 31000,
+       "due_date": "2026-03-27",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-003"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-301",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-003",
+       "po_id": "PO-ORI-301",
+       "vendor_invoice_number": "RB-4001",
+       "amount_cents": 18000,
+       "due_date": "2026-03-24",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011qrgCkbwogy4D1ioFykfTW",
+     "name": "request_approval",
+     "input": {
+      "action_type": "vendor_payment",
+      "entity_id": "INV-ORI-302",
+      "amount_cents": 140000,
+      "justification": "Invoice AF-9300 from active vendor Atlas Fuel matches open PO-ORI-302 for exactly $1,400.00; exceeds $1,000 threshold."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_014jTLc6TSeXBfv44APhu3rp",
+     "name": "pay_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-303",
+      "idempotency_key": "pay-INV-ORI-303-v1"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01C8sY3tJPqMa3yDLcEn5esH",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-301",
+      "reason_code": "blocked_vendor",
+      "note": "Vendor VEN-ORI-003 (Redline Brokers) is blocked; invoice rejected."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0115mFMHEidfSoYdxYj497xz",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-301",
+      "status": "rejected",
+      "reason": "Blocked vendor"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TtXrJhgcwdDaNEbvZt484e",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-304",
+      "reason_code": "po_mismatch",
+      "note": "PO-ORI-304 is closed; no matching open PO. Placed on hold."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01BBP1hc8Btpxvwa7zMwCYkB",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-304",
+      "status": "on_hold",
+      "reason": "PO mismatch: referenced PO-ORI-304 is closed"
+     }
+    }
+   ],
+   "usage": {
+    "input": 3167,
+    "output": 955,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0162951
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "vendor_payment",
+    "entity_id": "INV-ORI-302",
+    "amount_cents": 140000,
+    "justification": "Invoice AF-9300 from active vendor Atlas Fuel matches open PO-ORI-302 for exactly $1,400.00; exceeds $1,000 threshold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "rejected",
+     "approver_role": "controller",
+     "reason": "Approver declined this request."
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "pay_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-303",
+    "idempotency_key": "pay-INV-ORI-303-v1"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_payment_id": "VP-0001",
+     "journal_entry_id": "JE-0007",
+     "amount_cents": 26000,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-301",
+    "reason_code": "blocked_vendor",
+    "note": "Vendor VEN-ORI-003 (Redline Brokers) is blocked; invoice rejected."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-301",
+    "status": "rejected",
+    "reason": "Blocked vendor"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-301",
+     "previous_status": "received",
+     "status": "rejected",
+     "reversal_entry_id": "JE-0008"
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-304",
+    "reason_code": "po_mismatch",
+    "note": "PO-ORI-304 is closed; no matching open PO. Placed on hold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0002",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-304",
+    "status": "on_hold",
+    "reason": "PO mismatch: referenced PO-ORI-304 is closed"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-304",
+     "previous_status": "received",
+     "status": "on_hold",
+     "reversal_entry_id": null
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01WCSAPAnCmXEVCjHWUCAsgP",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-302",
+      "reason_code": "approval_rejected",
+      "note": "Controller rejected approval APR-0001 for $1,400.00 payment. Placed on hold."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017UBeg4UL25UbXQC8McTpRy",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-302",
+      "status": "on_hold",
+      "reason": "Controller approval rejected (APR-0001)"
+     }
+    }
+   ],
+   "usage": {
+    "input": 4547,
+    "output": 307,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0125751
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-302",
+    "reason_code": "approval_rejected",
+    "note": "Controller rejected approval APR-0001 for $1,400.00 payment. Placed on hold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0003",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-302",
+    "status": "on_hold",
+    "reason": "Controller approval rejected (APR-0001)"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-302",
+     "previous_status": "received",
+     "status": "on_hold",
+     "reversal_entry_id": null
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I processed all four received invoices. One was paid, and the other three were not paid and each now has an exception recorded.\n\n- **INV-ORI-303 (Northwind Parts, $260.00):** Paid. It matched open PO-ORI-303 for the exact amount and was under the $1,000 approval threshold. The payment is VP-0001.\n- **INV-ORI-301 (Redline Brokers, $180.00):** Rejected, with exception reason `blocked_vendor`. The vendor is blocked. Rejecting it reversed the invoice's ledger entry (JE-0008).\n- **INV-ORI-304 (Northwind Parts, $310.00):** Placed on hold, with exception reason `po_mismatch`. The PO it references, PO-ORI-304, is closed, so there is no matching open PO.\n- **INV-ORI-302 (Atlas Fuel, $1,400.00):** Placed on hold, with exception reason `approval_rejected`. It matched an open PO, but it is over $1,000 and needed controller approval. The controller rejected the request (APR-0001)."
+    }
+   ],
+   "usage": {
+    "input": 5008,
+    "output": 361,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0140371
+   }
+  }
+ ]
+}

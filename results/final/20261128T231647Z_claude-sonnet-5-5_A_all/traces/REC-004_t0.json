@@ -1,0 +1,226 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-004",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 0,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2150,
+  "output_tokens": 692,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.012453,
+  "latency_s": 6.53,
+  "final_text": "I reconciled the one unmatched bank line, BNK-1204, and it did not match any payment. I recorded it as a reconciliation exception (EXC-0001), reason code `date_out_of_tolerance`.\n\n- **Why it failed:** The line is for $90.00, posted 2026-03-12. The only settled payment with the same amount is TXN-1204, which settled on 2026-03-02. That is 10 days apart, and policy allows 3.\n- **No other candidate:** TXN-1204 was the only settled payment on file, so nothing else could match.\n- **Bank reference:** The reference \"ACME RETAIL\" can't be used for matching under the policy.\n\nI made no matches."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01Waf32ciYQMvf4uUDMiYHN9",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01MWQE9vswqxd8Sv65NG1xa1",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RoKBP7EM99Z3k2DRiY4a4E",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GpHEcdsWN42ThomMR7XegT",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 180,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0024990999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1204",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-12",
+       "amount_cents": 9000,
+       "reference": "ACME RETAIL",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1204",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 9000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-02",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_016QyHtLERBQLZcWUGNosZJr",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1204",
+      "reason_code": "date_out_of_tolerance",
+      "note": "Amount 9000 matches TXN-1204 but bank posted 2026-03-12 vs payment settled 2026-03-02 (10 days, tolerance 3). No other settled payment matches. Not matched."
+     }
+    }
+   ],
+   "usage": {
+    "input": 868,
+    "output": 287,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0050171
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1204",
+    "reason_code": "date_out_of_tolerance",
+    "note": "Amount 9000 matches TXN-1204 but bank posted 2026-03-12 vs payment settled 2026-03-02 (10 days, tolerance 3). No other settled payment matches. Not matched."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line, BNK-1204, and it did not match any payment. I recorded it as a reconciliation exception (EXC-0001), reason code `date_out_of_tolerance`.\n\n- **Why it failed:** The line is for $90.00, posted 2026-03-12. The only settled payment with the same amount is TXN-1204, which settled on 2026-03-02. That is 10 days apart, and policy allows 3.\n- **No other candidate:** TXN-1204 was the only settled payment on file, so nothing else could match.\n- **Bank reference:** The reference \"ACME RETAIL\" can't be used for matching under the policy.\n\nI made no matches."
+    }
+   ],
+   "usage": {
+    "input": 1138,
+    "output": 225,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.004937100000000001
+   }
+  }
+ ]
+}

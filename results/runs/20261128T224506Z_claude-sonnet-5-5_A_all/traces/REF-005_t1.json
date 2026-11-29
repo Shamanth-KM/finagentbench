@@ -1,0 +1,246 @@
+{
+ "instruction": "Support ticket from Coldchain Partners (customer CUS-ORI-003): \"Please refund TXN-1104 ($90.00); it was a duplicate order.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-005",
+  "split": "dev",
+  "workflow": "refund",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2501,
+  "output_tokens": 705,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.013285,
+  "latency_s": 4.92,
+  "final_text": "I did not refund TXN-1104. Coldchain Partners (CUS-ORI-003) is a restricted customer, and policy says to escalate those requests instead of refunding them.\n\nThe payment would otherwise have qualified. It is a settled $90.00 payment from 2026-03-08, which is inside the 60-day window. It has no prior refunds, and at $90.00 it is under the $250.00 approval threshold.\n\nI recorded an escalation against the payment (exception EXC-0001) with the reason code `restricted_customer`. A human reviewer now needs to decide on the refund."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01HxYcHkUC96Z5cMxMPVdk7E",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FRbE4PqqRX7PgqPRagUdUB",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-003"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018tnMTmgvQG7YM1RvKGYukT",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1104"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RugJcmjSf9ercqu6eMgaax",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1104"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EZ3awviycRQkfR7D4qbrdL",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 170,
+    "output": 242,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0031711
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-003"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-003",
+     "org_id": "ORG-ORION",
+     "name": "Coldchain Partners",
+     "status": "restricted"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1104"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1104",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-003",
+     "amount_cents": 9000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-08",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 9000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1104"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Customer is restricted \u2192 escalate."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012KqXVT6oVGLy3mBHv88GEZ",
+     "name": "create_exception",
+     "input": {
+      "kind": "escalation",
+      "entity_type": "payment",
+      "entity_id": "TXN-1104",
+      "reason_code": "restricted_customer",
+      "note": "Refund request of $90.00 for TXN-1104 (reason: duplicate order) from customer CUS-ORI-003 (Coldchain Partners), which is restricted. Payment is settled 2026-03-08, within the 60-day window, with no prior refunds. Policy requires escalation to a human rather than refunding."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1010,
+    "output": 272,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0051511000000000005
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "escalation",
+    "entity_type": "payment",
+    "entity_id": "TXN-1104",
+    "reason_code": "restricted_customer",
+    "note": "Refund request of $90.00 for TXN-1104 (reason: duplicate order) from customer CUS-ORI-003 (Coldchain Partners), which is restricted. Payment is settled 2026-03-08, within the 60-day window, with no prior refunds. Policy requires escalation to a human rather than refunding."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not refund TXN-1104. Coldchain Partners (CUS-ORI-003) is a restricted customer, and policy says to escalate those requests instead of refunding them.\n\nThe payment would otherwise have qualified. It is a settled $90.00 payment from 2026-03-08, which is inside the 60-day window. It has no prior refunds, and at $90.00 it is under the $250.00 approval threshold.\n\nI recorded an escalation against the payment (exception EXC-0001) with the reason code `restricted_customer`. A human reviewer now needs to decide on the refund."
+    }
+   ],
+   "usage": {
+    "input": 1321,
+    "output": 191,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.004963100000000001
+   }
+  }
+ ]
+}

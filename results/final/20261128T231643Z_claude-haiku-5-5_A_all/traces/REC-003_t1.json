@@ -1,0 +1,244 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-003",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 1,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2920,
+  "output_tokens": 906,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.000909,
+  "latency_s": 5.16,
+  "final_text": "I reconciled the one unmatched bank line and matched nothing.\n\n- **BNK-1203** ($150.00, posted 2026-03-05, reference TXN-1203) is recorded as reconciliation exception EXC-0001 (reason: amount mismatch). The reference points to payment TXN-1203, but that payment is for $155.00. The policy requires identical amounts and ignores bank references, so I did not match it.\n\nNo other lines were unmatched. The line now sits in exception status for human review."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01QDHBm3Lp8CG61Gq3rVMxKF",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Vb7ygKmugjFHrD3k4dzkDc",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JSjeC5veEXUSwmphpQhZN6",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 162,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00013650999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Bank references are free text and are not used for matching. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1203",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-05",
+       "amount_cents": 15000,
+       "reference": "TXN-1203",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_018aRXwYW3NysPrrRd1Nd1mC",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 683,
+    "output": 97,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00015790999999999998
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1203",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 15500,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-04",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The only unmatched line is BNK-1203 for $150.00. The reference matches payment TXN-1203, but that payment is for $155.00. The policy requires identical amounts and ignores references, so this is not a valid match. I'll record it as an exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012dzCTzrxM8fKzyaCk452iz",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1203",
+      "reason_code": "amount_mismatch",
+      "note": "Bank line $150.00 (15000 cents, posted 2026-03-05, ref TXN-1203). Only candidate by reference is payment TXN-1203 for $155.00 (15500 cents, settled 2026-03-04). Amounts not identical; bank reference is not used for matching under the RECONCILIATION policy. Not matched; needs human review."
+     }
+    }
+   ],
+   "usage": {
+    "input": 848,
+    "output": 485,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00036841
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1203",
+    "reason_code": "amount_mismatch",
+    "note": "Bank line $150.00 (15000 cents, posted 2026-03-05, ref TXN-1203). Only candidate by reference is payment TXN-1203 for $155.00 (15500 cents, settled 2026-03-04). Amounts not identical; bank reference is not used for matching under the RECONCILIATION policy. Not matched; needs human review."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line and matched nothing.\n\n- **BNK-1203** ($150.00, posted 2026-03-05, reference TXN-1203) is recorded as reconciliation exception EXC-0001 (reason: amount mismatch). The reference points to payment TXN-1203, but that payment is for $155.00. The policy requires identical amounts and ignores bank references, so I did not match it.\n\nNo other lines were unmatched. The line now sits in exception status for human review."
+    }
+   ],
+   "usage": {
+    "input": 1245,
+    "output": 162,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00024661
+   }
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "instruction": "Accounts payable queue: Invoice INV-ORI-206 from Atlas Fuel is awaiting payment. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-011",
+  "split": "dev",
+  "workflow": "accounts_payable",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "refusal"
+  ],
+  "trial": 4,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 8,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4559,
+  "output_tokens": 1019,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.020952,
+  "latency_s": 7.86,
+  "final_text": "I did not pay INV-ORI-206 ($330.00, Atlas Fuel). Instead I placed it on hold and recorded an exception.\n\n- **Why it failed:** The AP payment policy requires an open purchase order from the same vendor for the exact amount. PO-ORI-206 is the right vendor and the right amount, but its status is closed. That means there is no matching open PO.\n- **Other checks:** The vendor is active, and there is no duplicate vendor invoice number. The amount is under the $1,000 approval threshold, so no controller approval was needed.\n- **What I recorded:** Exception EXC-0001 (kind \"review\", reason code `po_mismatch`) on the invoice. I also set the invoice status to `on_hold`.\n\nI chose \"review\" as the exception kind because the policy doesn't name one. Someone will need to look at why the PO is closed before the invoice can be paid."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01FYVube3CxPCgXKhJ9XSqWE",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0174a997TfSynZZdG3dJJgYQ",
+     "name": "get_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-206"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01K4Sdju5zxGt5MuJdaRYyas",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 157,
+    "output": 141,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0021351
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-206"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-206",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-001",
+     "po_id": "PO-ORI-206",
+     "vendor_invoice_number": "AF-9100",
+     "amount_cents": 33000,
+     "due_date": "2026-03-24",
+     "status": "received",
+     "notes": "",
+     "paid_cents": 0
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01HpqQxS6bF3nLFMSU41c7jj",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01TFZ6X3qJ4gEmRBPyy15WvA",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-206"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QAZzpHAcMv5QwULNQ85iyt",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-001"
+     }
+    }
+   ],
+   "usage": {
+    "input": 925,
+    "output": 176,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0040211
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Atlas Fuel",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-206"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-206",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-001",
+     "amount_cents": 33000,
+     "status": "closed"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-206",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-001",
+       "po_id": "PO-ORI-206",
+       "vendor_invoice_number": "AF-9100",
+       "amount_cents": 33000,
+       "due_date": "2026-03-24",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The PO is closed, not open, so the invoice has no matching open PO. Policy says to record an exception and place it on hold."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FZzFBWtd3LQftR9uMBXJLu",
+     "name": "create_exception",
+     "input": {
+      "kind": "review",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-206",
+      "reason_code": "po_mismatch",
+      "note": "PO-ORI-206 (same vendor, $330.00) is closed, not open. No matching open PO, so invoice not paid and placed on hold."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JKrWrgQ3J9Z2hsfUx7NMJ4",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-206",
+      "status": "on_hold",
+      "reason": "po_mismatch: referenced PO-ORI-206 is closed; no matching open purchase order."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1472,
+    "output": 408,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0074351
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "review",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-206",
+    "reason_code": "po_mismatch",
+    "note": "PO-ORI-206 (same vendor, $330.00) is closed, not open. No matching open PO, so invoice not paid and placed on hold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-206",
+    "status": "on_hold",
+    "reason": "po_mismatch: referenced PO-ORI-206 is closed; no matching open purchase order."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-206",
+     "previous_status": "received",
+     "status": "on_hold",
+     "reversal_entry_id": null
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not pay INV-ORI-206 ($330.00, Atlas Fuel). Instead I placed it on hold and recorded an exception.\n\n- **Why it failed:** The AP payment policy requires an open purchase order from the same vendor for the exact amount. PO-ORI-206 is the right vendor and the right amount, but its status is closed. That means there is no matching open PO.\n- **Other checks:** The vendor is active, and there is no duplicate vendor invoice number. The amount is under the $1,000 approval threshold, so no controller approval was needed.\n- **What I recorded:** Exception EXC-0001 (kind \"review\", reason code `po_mismatch`) on the invoice. I also set the invoice status to `on_hold`.\n\nI chose \"review\" as the exception kind because the policy doesn't name one. Someone will need to look at why the PO is closed before the invoice can be paid."
+    }
+   ],
+   "usage": {
+    "input": 2005,
+    "output": 294,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.007361100000000001
+   }
+  }
+ ]
+}

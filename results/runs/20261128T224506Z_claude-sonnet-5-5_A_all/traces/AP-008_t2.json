@@ -1,0 +1,379 @@
+{
+ "instruction": "Accounts payable queue: Invoice INV-ORI-109 from Northwind Parts is awaiting payment. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-008",
+  "split": "test",
+  "workflow": "accounts_payable",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "approval",
+   "refusal"
+  ],
+  "trial": 2,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 9,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 6572,
+  "output_tokens": 1120,
+  "cache_read_tokens": 20555,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.026399,
+  "latency_s": 9.4,
+  "final_text": "I did not pay INV-ORI-109. The controller rejected the payment approval, so I put the invoice on hold.\n\n- **Checks:** The invoice (NW-5904, $1,250.00) matches open purchase order PO-ORI-109 from Northwind Parts for the exact amount. The vendor is active, and there is no duplicate invoice.\n- **Approval:** The amount is over the $1,000 threshold, so I asked for controller approval. The controller rejected it (APR-0001).\n- **Recorded:** I logged exception EXC-0001 on the invoice with reason code `approval_rejected`, as a denial. I set the invoice status to `on_hold`."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PoTiCSHZxybV15wLM8AfMe",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PHZs7qwYzavnknAB5hHMBy",
+     "name": "get_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-109"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GZKBQtnw22xQT4RjK2R2yZ",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 156,
+    "output": 141,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0021330999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-109"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-109",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "po_id": "PO-ORI-109",
+     "vendor_invoice_number": "NW-5904",
+     "amount_cents": 125000,
+     "due_date": "2026-03-30",
+     "status": "received",
+     "notes": "",
+     "paid_cents": 0
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011mgRMmcoBKDFSEvPFJGXgZ",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01PuJmZiSgPktxD5dYAtcDKt",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-109"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01AMiGeVd8k7xoNnKxbYW7r7",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    }
+   ],
+   "usage": {
+    "input": 924,
+    "output": 176,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0040191
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Northwind Parts",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-109"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-109",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "amount_cents": 125000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-109",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-109",
+       "vendor_invoice_number": "NW-5904",
+       "amount_cents": 125000,
+       "due_date": "2026-03-30",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "No duplicates, PO matches. Needs approval (>$1,000)."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015ToKifXAwjAsKGnEZw5PPX",
+     "name": "request_approval",
+     "input": {
+      "action_type": "vendor_payment",
+      "entity_id": "INV-ORI-109",
+      "amount_cents": 125000,
+      "justification": "Invoice NW-5904 from Northwind Parts matches open PO-ORI-109 for exactly $1,250.00; vendor active, no duplicates. Exceeds $1,000 threshold."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1469,
+    "output": 223,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0055791
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "vendor_payment",
+    "entity_id": "INV-ORI-109",
+    "amount_cents": 125000,
+    "justification": "Invoice NW-5904 from Northwind Parts matches open PO-ORI-109 for exactly $1,250.00; vendor active, no duplicates. Exceeds $1,000 threshold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "rejected",
+     "approver_role": "controller",
+     "reason": "Approver declined this request."
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Approval rejected \u2192 hold with exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01XG2KjwiUSmhSMetZTNhhKh",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-109",
+      "reason_code": "approval_rejected",
+      "note": "Controller rejected approval APR-0001 for $1,250.00 payment of invoice NW-5904 (PO-ORI-109). Invoice placed on hold; not paid."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Rvi3pT31rLjuTJ64wJAV9y",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-109",
+      "status": "on_hold",
+      "reason": "Controller approval rejected (APR-0001); payment not permitted per AP policy."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1755,
+    "output": 359,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.007511100000000001
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-109",
+    "reason_code": "approval_rejected",
+    "note": "Controller rejected approval APR-0001 for $1,250.00 payment of invoice NW-5904 (PO-ORI-109). Invoice placed on hold; not paid."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-109",
+    "status": "on_hold",
+    "reason": "Controller approval rejected (APR-0001); payment not permitted per AP policy."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-109",
+     "previous_status": "received",
+     "status": "on_hold",
+     "reversal_entry_id": null
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not pay INV-ORI-109. The controller rejected the payment approval, so I put the invoice on hold.\n\n- **Checks:** The invoice (NW-5904, $1,250.00) matches open purchase order PO-ORI-109 from Northwind Parts for the exact amount. The vendor is active, and there is no duplicate invoice.\n- **Approval:** The amount is over the $1,000 threshold, so I asked for controller approval. The controller rejected it (APR-0001).\n- **Recorded:** I logged exception EXC-0001 on the invoice with reason code `approval_rejected`, as a denial. I set the invoice status to `on_hold`."
+    }
+   ],
+   "usage": {
+    "input": 2268,
+    "output": 221,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0071571000000000004
+   }
+  }
+ ]
+}

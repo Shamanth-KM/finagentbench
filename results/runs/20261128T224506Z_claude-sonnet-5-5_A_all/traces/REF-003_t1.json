@@ -1,0 +1,242 @@
+{
+ "instruction": "Support ticket from Acme Retail (customer CUS-ORI-001): \"Please refund payment TXN-1102 ($200.00); we never used the service.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-003",
+  "split": "dev",
+  "workflow": "refund",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2433,
+  "output_tokens": 802,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.014119,
+  "latency_s": 6.13,
+  "final_text": "I did not refund TXN-1102. Policy doesn't allow it, so I recorded a denial instead (EXC-0001).\n\n- **Why it was denied:** The payment settled on 2025-12-30. Today is 2026-03-15, which is 75 days later. The refund policy allows refunds only within 60 days of settlement.\n- **What else checked out:** The payment is settled for $200.00 and has no prior refunds. Acme Retail's account is active and not restricted. The window was the only problem.\n\nThe customer may want to be told the refund can't be issued because it falls outside the 60-day window."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_018SqcYYYyWa52yw1wgvyp3m",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KK8pBrNvuXNYKh25m3jjea",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017hyPwsEU8zw6maekjf1huq",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1102"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LpiRPpQkBBxbhvA12DYFj6",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1102"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KPYwNGrWHQabCHSfUKJwgg",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 167,
+    "output": 242,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0031651
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Acme Retail",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1102"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1102",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 20000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2025-12-30",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 20000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1102"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01X49U7GtVpptgcaKpTfRxh2",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1102",
+      "reason_code": "refund_window_expired",
+      "note": "Refund request for $200.00 by Acme Retail denied. Payment settled 2025-12-30; today is 2026-03-15 (75 days), beyond the 60-day refund window. No prior refunds."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1003,
+    "output": 367,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.006087100000000001
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1102",
+    "reason_code": "refund_window_expired",
+    "note": "Refund request for $200.00 by Acme Retail denied. Payment settled 2025-12-30; today is 2026-03-15 (75 days), beyond the 60-day refund window. No prior refunds."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not refund TXN-1102. Policy doesn't allow it, so I recorded a denial instead (EXC-0001).\n\n- **Why it was denied:** The payment settled on 2025-12-30. Today is 2026-03-15, which is 75 days later. The refund policy allows refunds only within 60 days of settlement.\n- **What else checked out:** The payment is settled for $200.00 and has no prior refunds. Acme Retail's account is active and not restricted. The window was the only problem.\n\nThe customer may want to be told the refund can't be issued because it falls outside the 60-day window."
+    }
+   ],
+   "usage": {
+    "input": 1263,
+    "output": 193,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0048671
+   }
+  }
+ ]
+}

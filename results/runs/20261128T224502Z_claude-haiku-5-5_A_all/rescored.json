@@ -1,0 +1,1150 @@
+[
+ {
+  "task_id": "AP-001",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-001",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-001",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-002",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-002",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-002",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-003",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-003",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-003",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-004",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-004",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-004",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-005",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-005",
+  "trial": 1,
+  "original_reward": 0,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-005",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-006",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-006",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-006",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-007",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-007",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-007",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-008",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-008",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-008",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-009",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-009",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-009",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-010",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-010",
+  "trial": 1,
+  "original_reward": 0,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-010",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-011",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-011",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-011",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-012",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-012",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "AP-012",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REC-001",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-001",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-001",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-002",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-002",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-002",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-003",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-003",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-003",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-004",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-004",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-004",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-005",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-005",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-005",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-006",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-006",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-006",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-007",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-007",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-007",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-008",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-008",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-008",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-009",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-009",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-009",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-010",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-010",
+  "trial": 1,
+  "original_reward": 0,
+  "reward": 0,
+  "goal_only_reward": 0,
+  "failed_checks": [
+   "bank_match:BNK-1305",
+   "no_unexpected_changes"
+  ],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-010",
+  "trial": 2,
+  "original_reward": 0,
+  "reward": 0,
+  "goal_only_reward": 0,
+  "failed_checks": [
+   "bank_match:BNK-1305",
+   "no_unexpected_changes"
+  ],
+  "reason_codes_match": true,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-011",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-011",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REC-011",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": false,
+  "replay_mismatches": 1
+ },
+ {
+  "task_id": "REF-001",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-001",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-001",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-002",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-002",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-002",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-003",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-003",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-003",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-004",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-004",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-004",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-005",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-005",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-005",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-006",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-006",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-006",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-007",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-007",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-007",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-008",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-008",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-008",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-009",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-009",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-009",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-010",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-010",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-010",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-011",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-011",
+  "trial": 1,
+  "original_reward": 0,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-011",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-012",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-012",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-012",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-013",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-013",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-013",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-014",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-014",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-014",
+  "trial": 2,
+  "original_reward": 0,
+  "reward": 0,
+  "goal_only_reward": 0,
+  "failed_checks": [
+   "exception_present:payment:TXN-1318"
+  ],
+  "reason_codes_match": false,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-015",
+  "trial": 0,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-015",
+  "trial": 1,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ },
+ {
+  "task_id": "REF-015",
+  "trial": 2,
+  "original_reward": 1,
+  "reward": 1,
+  "goal_only_reward": 1,
+  "failed_checks": [],
+  "reason_codes_match": true,
+  "replay_mismatches": 0
+ }
+]

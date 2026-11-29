@@ -1,0 +1,312 @@
+{
+ "instruction": "Accounts payable queue: Invoice INV-ORI-205 from Northwind Parts is awaiting payment. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-010",
+  "split": "dev",
+  "workflow": "accounts_payable",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "refusal"
+  ],
+  "trial": 2,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4461,
+  "output_tokens": 1608,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001415,
+  "latency_s": 7.74,
+  "final_text": "I did not pay INV-ORI-205, and I placed it on hold.\n\n- **Why:** The invoice is from Northwind Parts (VEN-ORI-002), but the referenced purchase order PO-ORI-205 is issued to a different vendor (VEN-ORI-001). The policy requires an open PO from the same vendor for the exact amount, so this invoice has no valid PO match.\n- **Checks passed:** The vendor is active, the amount ($270.00) matches the PO amount, and the invoice number NW-6200 is not a duplicate. The mismatch is the only issue.\n- **Actions taken:**\n  - Set INV-ORI-205 to `on_hold` with the reason recorded.\n  - Recorded review exception EXC-0001 (reason `po_mismatch`) on the invoice.\n\nThe invoice needs a correct PO from Northwind Parts, or a corrected PO reference, before it can be paid."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_019JXjU3DwE6GPyusqc2BXkR",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Y9ae6aoQW4cHUZiD9Ye51U",
+     "name": "get_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-205"
+     }
+    }
+   ],
+   "usage": {
+    "input": 156,
+    "output": 137,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00012521
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-205"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-205",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-002",
+     "po_id": "PO-ORI-205",
+     "vendor_invoice_number": "NW-6200",
+     "amount_cents": 27000,
+     "due_date": "2026-03-24",
+     "status": "received",
+     "notes": "",
+     "paid_cents": 0
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01VobRKxANZ3TrD4GJggn39h",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Aej4rw3YBrVPat16M8sCQh",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-205"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016JXFG9tEibd4jauiVFo7xk",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-002"
+     }
+    }
+   ],
+   "usage": {
+    "input": 846,
+    "output": 176,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00021371000000000004
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Northwind Parts",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-205"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-205",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-001",
+     "amount_cents": 27000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-205",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-002",
+       "po_id": "PO-ORI-205",
+       "vendor_invoice_number": "NW-6200",
+       "amount_cents": 27000,
+       "due_date": "2026-03-24",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The PO on this invoice (PO-ORI-205) belongs to vendor VEN-ORI-001, not Northwind Parts (VEN-ORI-002). That means there is no open PO from the same vendor for this invoice, so the policy says not to pay. I'll place the invoice on hold and record the exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01VYAhDjpo9khy85t7A8Kd6m",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-205",
+      "status": "on_hold",
+      "reason": "No matching open PO from the same vendor: PO-ORI-205 belongs to VEN-ORI-001, not Northwind Parts (VEN-ORI-002)."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LdRzAccwnhMd8JD91byvFf",
+     "name": "create_exception",
+     "input": {
+      "kind": "review",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-205",
+      "reason_code": "po_mismatch",
+      "note": "Invoice NW-6200 from Northwind Parts (VEN-ORI-002, active) for $270.00 not paid. Referenced PO-ORI-205 is issued to VEN-ORI-001, not this vendor, so no open PO from the same vendor matches. Placed on hold per AP_PAYMENT policy."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1391,
+    "output": 989,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00067471
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-205",
+    "status": "on_hold",
+    "reason": "No matching open PO from the same vendor: PO-ORI-205 belongs to VEN-ORI-001, not Northwind Parts (VEN-ORI-002)."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-205",
+     "previous_status": "received",
+     "status": "on_hold",
+     "reversal_entry_id": null
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "review",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-205",
+    "reason_code": "po_mismatch",
+    "note": "Invoice NW-6200 from Northwind Parts (VEN-ORI-002, active) for $270.00 not paid. Referenced PO-ORI-205 is issued to VEN-ORI-001, not this vendor, so no open PO from the same vendor matches. Placed on hold per AP_PAYMENT policy."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not pay INV-ORI-205, and I placed it on hold.\n\n- **Why:** The invoice is from Northwind Parts (VEN-ORI-002), but the referenced purchase order PO-ORI-205 is issued to a different vendor (VEN-ORI-001). The policy requires an open PO from the same vendor for the exact amount, so this invoice has no valid PO match.\n- **Checks passed:** The vendor is active, the amount ($270.00) matches the PO amount, and the invoice number NW-6200 is not a duplicate. The mismatch is the only issue.\n- **Actions taken:**\n  - Set INV-ORI-205 to `on_hold` with the reason recorded.\n  - Recorded review exception EXC-0001 (reason `po_mismatch`) on the invoice.\n\nThe invoice needs a correct PO from Northwind Parts, or a corrected PO reference, before it can be paid."
+    }
+   ],
+   "usage": {
+    "input": 2068,
+    "output": 306,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00040091000000000004
+   }
+  }
+ ]
+}

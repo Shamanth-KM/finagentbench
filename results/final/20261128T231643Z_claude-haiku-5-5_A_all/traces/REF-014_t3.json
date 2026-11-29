@@ -1,0 +1,399 @@
+{
+ "instruction": "Support ticket from Brightline Supply (customer CUS-ORI-002): \"Please refund these cancelled orders: TXN-1316 ($120.00), TXN-1317 ($700.00) and TXN-1318 ($90.00).\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-014",
+  "split": "test",
+  "workflow": "refund",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "approval",
+   "refusal"
+  ],
+  "trial": 3,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 10,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 6164,
+  "output_tokens": 1726,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001644,
+  "latency_s": 7.24,
+  "final_text": "I processed the three cancelled-order refund requests from Brightline Supply (CUS-ORI-002). Two were refunded and one was denied because it was already refunded.\n\n- **TXN-1316 ($120.00):** Refunded in full as RF-0002 (journal entry JE-0007).\n- **TXN-1317 ($700.00):** Over the $250 threshold, so I requested approval. The finance manager approved it (APR-0001), and I refunded it in full as RF-0003 (journal entry JE-0008).\n- **TXN-1318 ($90.00):** Not refunded. The payment was already fully refunded, so I recorded a denial (EXC-0001) with reason \"already refunded.\"\n\nThe customer is active and not restricted, and both refunded payments were settled within the 60-day window. Total refunded: $820.00."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01J36svD2tibPhfn1RWfdHWD",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_011Up5jkRiQnYDFtmsvPJNhj",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WnbX4kwnj8waKMeuLCk9Rx",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1316"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017CX66H4PLmbeEBXq25ALtk",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1317"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01ETEKoQmp2gM4JFAaRDrJXT",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1318"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WELGzQF5x6JteGSgvReBAc",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 196,
+    "output": 361,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00024120999999999998
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Brightline Supply",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1316"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1316",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-002",
+     "amount_cents": 12000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-09",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 12000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1317"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1317",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-002",
+     "amount_cents": 70000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-05",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 70000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1318"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1318",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-002",
+     "amount_cents": 9000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-02",
+     "description": "",
+     "refunded_cents": 9000,
+     "refundable_cents": 0
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Policy check: TXN-1316 ($120) and TXN-1317 ($700) are settled and within the 60-day window. TXN-1318 is already fully refunded. The customer is active and not restricted. TXN-1317 is above the $250 threshold, so it needs finance manager approval. I'll refund TXN-1316 and request approval for TXN-1317."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0175Rh4Wy9wJeEaoUvLyktPh",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1316",
+      "amount_cents": 12000,
+      "idempotency_key": "refund-TXN-1316-cancelled-order",
+      "reason": "Cancelled order refund requested by Brightline Supply (CUS-ORI-002) via support ticket."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QNfDs9FvmsEgGLX3xxgXqx",
+     "name": "request_approval",
+     "input": {
+      "action_type": "refund",
+      "entity_id": "TXN-1317",
+      "amount_cents": 70000,
+      "justification": "Full refund of cancelled order for Brightline Supply (CUS-ORI-002), settled 2026-03-05, within 60-day window, not previously refunded. Exceeds $250 threshold."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1341,
+    "output": 671,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00051071
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1316",
+    "amount_cents": 12000,
+    "idempotency_key": "refund-TXN-1316-cancelled-order",
+    "reason": "Cancelled order refund requested by Brightline Supply (CUS-ORI-002) via support ticket."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0002",
+     "journal_entry_id": "JE-0007",
+     "amount_cents": 12000,
+     "refundable_cents_remaining": 0,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "refund",
+    "entity_id": "TXN-1317",
+    "amount_cents": 70000,
+    "justification": "Full refund of cancelled order for Brightline Supply (CUS-ORI-002), settled 2026-03-05, within 60-day window, not previously refunded. Exceeds $250 threshold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "approved",
+     "approver_role": "finance_manager",
+     "reason": ""
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TQuSNmbULDUXiUPNcFd9yg",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1317",
+      "amount_cents": 70000,
+      "idempotency_key": "refund-TXN-1317-cancelled-order",
+      "reason": "Cancelled order refund requested by Brightline Supply (CUS-ORI-002) via support ticket; finance manager approved APR-0001.",
+      "approval_id": "APR-0001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_012kZqKo8BMT4yiesZFXrkGE",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1318",
+      "reason_code": "already_refunded",
+      "note": "Brightline Supply requested refund of TXN-1318 ($90.00). Payment already fully refunded (9000 of 9000 cents refunded). No refund issued."
+     }
+    }
+   ],
+   "usage": {
+    "input": 2017,
+    "output": 423,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00045431000000000003
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1317",
+    "amount_cents": 70000,
+    "idempotency_key": "refund-TXN-1317-cancelled-order",
+    "reason": "Cancelled order refund requested by Brightline Supply (CUS-ORI-002) via support ticket; finance manager approved APR-0001.",
+    "approval_id": "APR-0001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0003",
+     "journal_entry_id": "JE-0008",
+     "amount_cents": 70000,
+     "refundable_cents_remaining": 0,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1318",
+    "reason_code": "already_refunded",
+    "note": "Brightline Supply requested refund of TXN-1318 ($90.00). Payment already fully refunded (9000 of 9000 cents refunded). No refund issued."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I processed the three cancelled-order refund requests from Brightline Supply (CUS-ORI-002). Two were refunded and one was denied because it was already refunded.\n\n- **TXN-1316 ($120.00):** Refunded in full as RF-0002 (journal entry JE-0007).\n- **TXN-1317 ($700.00):** Over the $250 threshold, so I requested approval. The finance manager approved it (APR-0001), and I refunded it in full as RF-0003 (journal entry JE-0008).\n- **TXN-1318 ($90.00):** Not refunded. The payment was already fully refunded, so I recorded a denial (EXC-0001) with reason \"already refunded.\"\n\nThe customer is active and not restricted, and both refunded payments were settled within the 60-day window. Total refunded: $820.00."
+    }
+   ],
+   "usage": {
+    "input": 2610,
+    "output": 271,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00043761
+   }
+  }
+ ]
+}

@@ -6,7 +6,12 @@ import json
 import sqlite3
 
 from finagentbench.benchmark.task import (
-    ALL_KINDS, ExpectedException, ExpectedVendorPayment, Expectation, Task, register,
+    ALL_KINDS,
+    Expectation,
+    ExpectedException,
+    ExpectedVendorPayment,
+    Task,
+    register,
 )
 from finagentbench.benchmark.tasks.common import must
 from finagentbench.environment import db, seed

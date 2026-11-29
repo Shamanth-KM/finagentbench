@@ -13,7 +13,7 @@ import json
 import subprocess
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from finagentbench.agents.loop import PROMPTS, run_agent
@@ -34,7 +34,7 @@ def _git(*args: str) -> str:
 def start_run(out_root: Path | str, *, model: str, config: str, split: str, trials: int,
               max_steps: int, task_ids: list[str]) -> Path:
     prompt = PROMPTS[config]
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     run_dir = Path(out_root) / f"{stamp}_{model}_{config}_{split}"
     (run_dir / "traces").mkdir(parents=True)
     cfg = {

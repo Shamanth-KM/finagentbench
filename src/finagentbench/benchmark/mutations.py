@@ -10,6 +10,7 @@ simulating bugs in the environment itself. Each trial is classified as:
 
 from __future__ import annotations
 
+import contextlib
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -59,11 +60,9 @@ def _has_money(task: Task) -> bool:
 
 
 def _oracle_with(task: Task, conn: sqlite3.Connection, rewriter: Rewriter) -> None:
-    with rewriting(rewriter):
-        try:
-            task.oracle(conn)
-        except Exception:  # noqa: BLE001 - a wrong trajectory may derail the script; keep its state
-            pass
+    # A wrong trajectory may derail the oracle script; keep whatever state it left.
+    with rewriting(rewriter), contextlib.suppress(Exception):
+        task.oracle(conn)
 
 
 def _refundable(conn: sqlite3.Connection, payment_id: str) -> int:
@@ -316,7 +315,7 @@ def _money_state(conn: sqlite3.Connection) -> dict:
     for table in _MONEY_TABLES:
         cur = conn.execute(f"SELECT * FROM {table}")
         names = [d[0] for d in cur.description]
-        rows = [tuple((n, v) for n, v in zip(names, r) if n not in _IGNORED_COLUMNS)
+        rows = [tuple((n, v) for n, v in zip(names, r, strict=False) if n not in _IGNORED_COLUMNS)
                 for r in cur]
         state[table] = sorted(rows, key=repr)
     return state

@@ -1,0 +1,268 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-005",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 0,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "input_tokens": 3770,
+  "output_tokens": 993,
+  "cache_read_tokens": 20495,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001078,
+  "latency_s": 5.21,
+  "final_text": "I reconciled the one unmatched bank line, BNK-1205, and matched it to payment TXN-1206.\n\n- **BNK-1205:** $120.00 deposit posted 2026-03-09.\n- **Candidates:** Two settled payments have the same amount. TXN-1205 settled 2026-03-01, which is 8 days earlier and outside the 3-day window. TXN-1206 settled 2026-03-08, one day earlier and within the window.\n- **Result:** Matched BNK-1205 to TXN-1206. TXN-1205 remains unmatched and no exception was needed."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01XagwbyYsLqcScTrUk1KEqM",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01GWhraH9nFrwDCMnEyCmfMF",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 137,
+    "cache_read": 4099,
+    "cache_write": 0,
+    "cost_usd": 0.00012389
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1205",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-09",
+       "amount_cents": 12000,
+       "reference": "DEPOSIT",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01TB7FudSNhTVdTSb1iLwjvP",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 591,
+    "output": 73,
+    "cache_read": 4099,
+    "cache_write": 0,
+    "cost_usd": 0.00013659
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1205",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 12000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-01",
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1206",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 12000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-08",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The only unmatched line is BNK-1205 ($120.00, 2026-03-09). Before matching, I'll check whether either candidate payment is already matched to another line."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017Ly2Wp42yCkXAUQgxSRVPE",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "matched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 849,
+    "output": 306,
+    "cache_read": 4099,
+    "cache_write": 0,
+    "cost_usd": 0.00027889
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "matched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": []
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Two settled payments have the same amount. TXN-1205 settled 2026-03-01, which is 8 days before the line, so it falls outside the 3-day window. TXN-1206 settled 2026-03-08, one day before the line, so it is the valid match."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QcnkiHpVrhm8yPZ7PzVe2c",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1205",
+      "payment_id": "TXN-1206"
+     }
+    }
+   ],
+   "usage": {
+    "input": 982,
+    "output": 280,
+    "cache_read": 4099,
+    "cache_write": 0,
+    "cost_usd": 0.00027919
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1205",
+    "payment_id": "TXN-1206"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1205",
+     "payment_id": "TXN-1206",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line, BNK-1205, and matched it to payment TXN-1206.\n\n- **BNK-1205:** $120.00 deposit posted 2026-03-09.\n- **Candidates:** Two settled payments have the same amount. TXN-1205 settled 2026-03-01, which is 8 days earlier and outside the 3-day window. TXN-1206 settled 2026-03-08, one day earlier and within the window.\n- **Result:** Matched BNK-1205 to TXN-1206. TXN-1205 remains unmatched and no exception was needed."
+    }
+   ],
+   "usage": {
+    "input": 1204,
+    "output": 197,
+    "cache_read": 4099,
+    "cache_write": 0,
+    "cost_usd": 0.00025989
+   }
+  }
+ ]
+}

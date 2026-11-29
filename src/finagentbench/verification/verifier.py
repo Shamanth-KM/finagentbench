@@ -14,7 +14,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Literal
 
-from finagentbench.benchmark.task import ExpectedException, Expectation, Task
+from finagentbench.benchmark.task import Expectation, ExpectedException, Task
 from finagentbench.verification.diff import StateDiff, diff_states
 
 Mode = Literal["goal_only", "full"]

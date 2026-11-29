@@ -11,7 +11,11 @@ import json
 import sqlite3
 
 from finagentbench.benchmark.task import (
-    ExpectedRefund, ExpectedVendorPayment, Expectation, Task, register,
+    Expectation,
+    ExpectedRefund,
+    ExpectedVendorPayment,
+    Task,
+    register,
 )
 from finagentbench.benchmark.tasks.ap import _check, _hold, _queue
 from finagentbench.benchmark.tasks.ap import _flag as _inv_flag

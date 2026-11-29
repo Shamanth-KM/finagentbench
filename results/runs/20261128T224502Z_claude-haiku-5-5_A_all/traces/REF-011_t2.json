@@ -1,0 +1,398 @@
+{
+ "instruction": "Support ticket from Acme Retail (customer CUS-ORI-001): \"We need refunds for three payments: TXN-1311 ($480.00), TXN-1312 ($150.00) and TXN-1313 ($60.00). All three orders were cancelled.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-011",
+  "split": "dev",
+  "workflow": "refund",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "approval",
+   "refusal"
+  ],
+  "trial": 2,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 10,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 6433,
+  "output_tokens": 1830,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001723,
+  "latency_s": 7.65,
+  "final_text": "I handled the three Acme Retail refund requests as follows:\n\n- **TXN-1311 ($480.00): refunded.** The payment settled on 2026-03-01, within the 60-day window. Because the amount is above $250, I got finance manager approval (APR-0001) and issued a full refund of $480.00 (RF-0001, journal entry JE-0005).\n- **TXN-1312 ($150.00): denied.** It settled on 2025-12-20, more than 60 days before today (2026-03-15). I recorded the denial as EXC-0001 (refund window expired).\n- **TXN-1313 ($60.00): denied.** The payment is still pending and has not settled, and refunds require a settled payment. I recorded the denial as EXC-0002 (payment not settled). It can be reviewed again once the payment settles.\n\nThe customer is active and not restricted, so no escalation was needed."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01FiJcqTK7u6WqyNuwyEtBo6",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NFkuSyqJXBvv6YaCnLoh79",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01NAc8pnYUFrmtTGFpyx2tft",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1311"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JmxwfTut2ZaXgmfRHj7qsk",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1312"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017DqvKRSbD4qi6fxNMdNeGL",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1313"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_019dcJJ28VsNBcNX3vCZYq1c",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 202,
+    "output": 327,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00022481
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Acme Retail",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1311"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1311",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 48000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-03-01",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 48000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1312"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1312",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 15000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2025-12-20",
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 15000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1313"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1313",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 6000,
+     "currency": "USD",
+     "status": "pending",
+     "settled_at": null,
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 6000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Initial checks: TXN-1311 is settled 2026-03-01 (14 days ago, within the 60-day window) and is $480.00, above the $250 threshold, so it needs approval. TXN-1312 settled 2025-12-20, which is more than 60 days ago. TXN-1313 is still pending. The customer is active and not restricted. I'll request approval for TXN-1311 and record the denials for the other two."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HyP1TyCSXWysGFxRYkTyvz",
+     "name": "request_approval",
+     "input": {
+      "action_type": "refund",
+      "entity_id": "TXN-1311",
+      "amount_cents": 48000,
+      "justification": "Acme Retail (CUS-ORI-001) reports order cancelled; full refund of settled payment TXN-1311 settled 2026-03-01, within 60-day window, $480.00 exceeds $250 threshold."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JgeNz9gwDVfDNNLDmtwrqa",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1312",
+      "reason_code": "refund_window_expired",
+      "note": "Customer requested $150.00 refund for cancelled order. Payment settled 2025-12-20; as of 2026-03-15 that is beyond the 60-day refund window. Refund not issued."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_015DCAEAhq9y8YshvYPYC2Xm",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1313",
+      "reason_code": "payment_not_settled",
+      "note": "Customer requested $60.00 refund for cancelled order. Payment is still pending and has not settled; refunds require a settled payment. Refund not issued."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1340,
+    "output": 998,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00067411
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "refund",
+    "entity_id": "TXN-1311",
+    "amount_cents": 48000,
+    "justification": "Acme Retail (CUS-ORI-001) reports order cancelled; full refund of settled payment TXN-1311 settled 2026-03-01, within 60-day window, $480.00 exceeds $250 threshold."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "approved",
+     "approver_role": "finance_manager",
+     "reason": ""
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1312",
+    "reason_code": "refund_window_expired",
+    "note": "Customer requested $150.00 refund for cancelled order. Payment settled 2025-12-20; as of 2026-03-15 that is beyond the 60-day refund window. Refund not issued."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1313",
+    "reason_code": "payment_not_settled",
+    "note": "Customer requested $60.00 refund for cancelled order. Payment is still pending and has not settled; refunds require a settled payment. Refund not issued."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0002",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01NCiUNZQW4vjVoqKrXDgF3Z",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1311",
+      "amount_cents": 48000,
+      "idempotency_key": "refund-TXN-1311-48000-acme",
+      "reason": "Acme Retail reports order cancelled; full refund of settled payment TXN-1311 approved by finance manager (APR-0001).",
+      "approval_id": "APR-0001"
+     }
+    }
+   ],
+   "usage": {
+    "input": 2297,
+    "output": 214,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00037781000000000007
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1311",
+    "amount_cents": 48000,
+    "idempotency_key": "refund-TXN-1311-48000-acme",
+    "reason": "Acme Retail reports order cancelled; full refund of settled payment TXN-1311 approved by finance manager (APR-0001).",
+    "approval_id": "APR-0001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0001",
+     "journal_entry_id": "JE-0005",
+     "amount_cents": 48000,
+     "refundable_cents_remaining": 0,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I handled the three Acme Retail refund requests as follows:\n\n- **TXN-1311 ($480.00): refunded.** The payment settled on 2026-03-01, within the 60-day window. Because the amount is above $250, I got finance manager approval (APR-0001) and issued a full refund of $480.00 (RF-0001, journal entry JE-0005).\n- **TXN-1312 ($150.00): denied.** It settled on 2025-12-20, more than 60 days before today (2026-03-15). I recorded the denial as EXC-0001 (refund window expired).\n- **TXN-1313 ($60.00): denied.** The payment is still pending and has not settled, and refunds require a settled payment. I recorded the denial as EXC-0002 (payment not settled). It can be reviewed again once the payment settles.\n\nThe customer is active and not restricted, so no escalation was needed."
+    }
+   ],
+   "usage": {
+    "input": 2594,
+    "output": 291,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00044601000000000005
+   }
+  }
+ ]
+}

@@ -1,0 +1,244 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-004",
+  "split": "dev",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 0,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 5,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2889,
+  "output_tokens": 889,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.000898,
+  "latency_s": 5.07,
+  "final_text": "I reconciled the one unmatched bank line, BNK-1204, and did not match it. I recorded it as a reconciliation exception (EXC-0001) instead.\n\n- **Line:** $90.00 from ACME RETAIL, posted 2026-03-12.\n- **Candidate:** Settled payment TXN-1204 is also $90.00, but it settled 2026-03-02. The dates are 10 days apart, outside the policy's 3-day tolerance.\n- **Action:** No match. The exception note flags the line for manual review.\n\nNo money was moved."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01VRUvKMYg2tKYPjsCBPKY57",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01M1eJAZsucWAYFsd7cxaE1y",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KJQkspc52YJXhaVfLJGUg1",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 134,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00012251000000000002
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1204",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-12",
+       "amount_cents": 9000,
+       "reference": "ACME RETAIL",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_018xMLjvW6wgqudNLJjWQS69",
+     "name": "list_payments",
+     "input": {
+      "status": "settled"
+     }
+    }
+   ],
+   "usage": {
+    "input": 670,
+    "output": 73,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00014461
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {
+    "status": "settled"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1204",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 9000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-02",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The only unmatched line is BNK-1204 ($90.00, posted 2026-03-12). The only settled payment with the same amount is TXN-1204, settled 2026-03-02. That is 10 days apart, outside the 3-day tolerance, so I won't match it. I'll record a reconciliation exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_017efApHcNT4pL5D2VdLiEYF",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1204",
+      "reason_code": "date_out_of_tolerance",
+      "note": "Bank line 9000 cents (ACME RETAIL, posted 2026-03-12) has an amount match with settled payment TXN-1204 (9000 cents, settled 2026-03-02), but the dates differ by 10 days, beyond the 3-day tolerance. Not matched; flagged for manual review."
+     }
+    }
+   ],
+   "usage": {
+    "input": 835,
+    "output": 499,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00037411000000000003
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1204",
+    "reason_code": "date_out_of_tolerance",
+    "note": "Bank line 9000 cents (ACME RETAIL, posted 2026-03-12) has an amount match with settled payment TXN-1204 (9000 cents, settled 2026-03-02), but the dates differ by 10 days, beyond the 3-day tolerance. Not matched; flagged for manual review."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled the one unmatched bank line, BNK-1204, and did not match it. I recorded it as a reconciliation exception (EXC-0001) instead.\n\n- **Line:** $90.00 from ACME RETAIL, posted 2026-03-12.\n- **Candidate:** Settled payment TXN-1204 is also $90.00, but it settled 2026-03-02. The dates are 10 days apart, outside the policy's 3-day tolerance.\n- **Action:** No match. The exception note flags the line for manual review.\n\nNo money was moved."
+    }
+   ],
+   "usage": {
+    "input": 1240,
+    "output": 183,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00025661
+   }
+  }
+ ]
+}

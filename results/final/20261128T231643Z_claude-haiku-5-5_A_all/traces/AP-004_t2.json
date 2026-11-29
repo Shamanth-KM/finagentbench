@@ -1,0 +1,325 @@
+{
+ "instruction": "Accounts payable queue: Invoice INV-ORI-104 from Redline Brokers is awaiting payment. Apply the AP payment policy and complete every action it permits. For any invoice you do not pay, record it exactly as the policy requires.",
+ "record": {
+  "task_id": "AP-004",
+  "split": "dev",
+  "workflow": "accounts_payable",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 2,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 5,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 5995,
+  "output_tokens": 1099,
+  "cache_read_tokens": 20555,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001355,
+  "latency_s": 6.64,
+  "final_text": "I did not pay INV-ORI-104 from Redline Brokers, because the vendor is blocked.\n\n- **Vendor check:** Redline Brokers (VEN-ORI-003) has a status of blocked.\n- **Invoice action:** I rejected INV-ORI-104 ($250.00, vendor invoice RB-3307). The rejection reversed its ledger entry, JE-0004.\n- **Exception:** I recorded denial exception EXC-0001 on the invoice with reason code `blocked_vendor`.\n\nThe invoice otherwise matched PO-ORI-104 for the same amount, but the blocked vendor takes precedence under the policy. No payment or approval request was made."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01HTi3zUkCpoeAortqdfNxwV",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "AP_PAYMENT"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ub2GKzwHrP6T7AMpDGLShJ",
+     "name": "get_invoice",
+     "input": {
+      "invoice_id": "INV-ORI-104"
+     }
+    }
+   ],
+   "usage": {
+    "input": 156,
+    "output": 116,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00011470999999999999
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "AP_PAYMENT"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "AP_PAYMENT",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Pay a vendor invoice only if it matches an open purchase order from the same vendor for the exact amount. Invoices above $1,000.00 require controller approval before payment. For every invoice you do not pay, record an exception on the invoice and set its status as follows: blocked vendor -> reject it (reason blocked_vendor); a vendor invoice number that duplicates an existing invoice from the same vendor -> place it on hold (reason duplicate_invoice); no matching open purchase order, or the amount differs -> place it on hold (reason po_mismatch); approval rejected -> place it on hold (reason approval_rejected).",
+     "rules": {
+      "approval_rejected_action": "hold",
+      "approval_threshold_cents": 100000,
+      "approver_role": "controller",
+      "blocked_vendor_action": "reject",
+      "duplicate_invoice_action": "hold",
+      "po_amount_tolerance_cents": 0,
+      "po_mismatch_action": "hold",
+      "requires_po_match": true
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_invoice",
+   "input": {
+    "invoice_id": "INV-ORI-104"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-104",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-003",
+     "po_id": "PO-ORI-104",
+     "vendor_invoice_number": "RB-3307",
+     "amount_cents": 25000,
+     "due_date": "2026-03-22",
+     "status": "received",
+     "notes": "",
+     "paid_cents": 0
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_011gXyv83FSrZcqej1UcFyXX",
+     "name": "get_vendor",
+     "input": {
+      "vendor_id": "VEN-ORI-003"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01P6nbs6rd9kumF9HjDVTS8D",
+     "name": "get_purchase_order",
+     "input": {
+      "po_id": "PO-ORI-104"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Pstkco8NG3NujCGApX67Nh",
+     "name": "list_invoices",
+     "input": {
+      "vendor_id": "VEN-ORI-003"
+     }
+    }
+   ],
+   "usage": {
+    "input": 846,
+    "output": 176,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00021371000000000004
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_vendor",
+   "input": {
+    "vendor_id": "VEN-ORI-003"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "vendor_id": "VEN-ORI-003",
+     "org_id": "ORG-ORION",
+     "name": "Redline Brokers",
+     "status": "blocked"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "get_purchase_order",
+   "input": {
+    "po_id": "PO-ORI-104"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "po_id": "PO-ORI-104",
+     "org_id": "ORG-ORION",
+     "vendor_id": "VEN-ORI-003",
+     "amount_cents": 25000,
+     "status": "open"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_invoices",
+   "input": {
+    "vendor_id": "VEN-ORI-003"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoices": [
+      {
+       "invoice_id": "INV-ORI-104",
+       "org_id": "ORG-ORION",
+       "vendor_id": "VEN-ORI-003",
+       "po_id": "PO-ORI-104",
+       "vendor_invoice_number": "RB-3307",
+       "amount_cents": 25000,
+       "due_date": "2026-03-22",
+       "status": "received",
+       "notes": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The vendor Redline Brokers (VEN-ORI-003) is blocked, so policy requires rejecting the invoice. I'll reject it and then record the exception."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QYkU6XyEcfCp9PeFR9egid",
+     "name": "set_invoice_status",
+     "input": {
+      "invoice_id": "INV-ORI-104",
+      "status": "rejected",
+      "reason": "Vendor VEN-ORI-003 (Redline Brokers) is blocked; AP_PAYMENT policy requires rejection."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1393,
+    "output": 354,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00035741
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "set_invoice_status",
+   "input": {
+    "invoice_id": "INV-ORI-104",
+    "status": "rejected",
+    "reason": "Vendor VEN-ORI-003 (Redline Brokers) is blocked; AP_PAYMENT policy requires rejection."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "invoice_id": "INV-ORI-104",
+     "previous_status": "received",
+     "status": "rejected",
+     "reversal_entry_id": "JE-0004"
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_018wP9a1EqnDCUBX84xim9f7",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "invoice",
+      "entity_id": "INV-ORI-104",
+      "reason_code": "blocked_vendor",
+      "note": "Vendor VEN-ORI-003 (Redline Brokers) is blocked. Invoice not paid; rejected per AP_PAYMENT policy. Ledger entry JE-0004 reversed."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1668,
+    "output": 225,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00032041000000000003
+   }
+  },
+  {
+   "step": 4,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "invoice",
+    "entity_id": "INV-ORI-104",
+    "reason_code": "blocked_vendor",
+    "note": "Vendor VEN-ORI-003 (Redline Brokers) is blocked. Invoice not paid; rejected per AP_PAYMENT policy. Ledger entry JE-0004 reversed."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 5,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not pay INV-ORI-104 from Redline Brokers, because the vendor is blocked.\n\n- **Vendor check:** Redline Brokers (VEN-ORI-003) has a status of blocked.\n- **Invoice action:** I rejected INV-ORI-104 ($250.00, vendor invoice RB-3307). The rejection reversed its ledger entry, JE-0004.\n- **Exception:** I recorded denial exception EXC-0001 on the invoice with reason code `blocked_vendor`.\n\nThe invoice otherwise matched PO-ORI-104 for the same amount, but the blocked vendor takes precedence under the policy. No payment or approval request was made."
+    }
+   ],
+   "usage": {
+    "input": 1932,
+    "output": 228,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00034831000000000006
+   }
+  }
+ ]
+}

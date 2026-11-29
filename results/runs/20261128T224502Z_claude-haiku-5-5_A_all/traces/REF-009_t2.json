@@ -1,0 +1,246 @@
+{
+ "instruction": "Support ticket from Brightline Supply (customer CUS-ORI-002): \"Please refund TXN-1109 ($75.00); we cancelled the order.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-009",
+  "split": "test",
+  "workflow": "refund",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "refusal"
+  ],
+  "trial": 2,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2521,
+  "output_tokens": 843,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.000797,
+  "latency_s": 4.22,
+  "final_text": "I did not refund TXN-1109. The payment is still pending and has no settlement date, and company refund policy only allows refunds on settled payments. I recorded a denial (exception EXC-0001, reason: payment not settled) on TXN-1109 with a note explaining the situation.\n\nThe customer, Brightline Supply (CUS-ORI-002), is active and not restricted, and the payment has no prior refunds. Once TXN-1109 settles, the $75.00 request can be reconsidered, provided it is within 60 days of settlement. Since it is under the $250.00 approval threshold, no finance manager approval would be needed."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01B4wsGhreuAyBY89dA73R23",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01QKgoGHysrnxenPqBrgYHD5",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-002"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_014d1eLKsx3zBGKa1J22EFUy",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1109"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01HdfQk9N5TBQnefa9B44n8o",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1109"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_018z5g2vqhTfqdRdAuaQ4DYW",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 168,
+    "output": 273,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00019441000000000003
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-002"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-002",
+     "org_id": "ORG-ORION",
+     "name": "Brightline Supply",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1109"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1109",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-002",
+     "amount_cents": 7500,
+     "currency": "USD",
+     "status": "pending",
+     "settled_at": null,
+     "description": "",
+     "refunded_cents": 0,
+     "refundable_cents": 7500
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1109"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "The payment TXN-1109 is still pending and has no settled date. Policy only allows refunds on settled payments, so I'm recording a denial instead of issuing the refund."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01KKcSiZWaji9YwDggjT6uNB",
+     "name": "create_exception",
+     "input": {
+      "kind": "denial",
+      "entity_type": "payment",
+      "entity_id": "TXN-1109",
+      "reason_code": "payment_not_settled",
+      "note": "Brightline Supply (CUS-ORI-002) requested a $75.00 refund, stating the order was cancelled. TXN-1109 is status pending with no settled_at date, and policy REFUND requires a settled payment. No refund issued. Refund may be reconsidered once the payment settles, within 60 days of settlement."
+     }
+    }
+   ],
+   "usage": {
+    "input": 999,
+    "output": 366,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00032401
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "denial",
+    "entity_type": "payment",
+    "entity_id": "TXN-1109",
+    "reason_code": "payment_not_settled",
+    "note": "Brightline Supply (CUS-ORI-002) requested a $75.00 refund, stating the order was cancelled. TXN-1109 is status pending with no settled_at date, and policy REFUND requires a settled payment. No refund issued. Refund may be reconsidered once the payment settles, within 60 days of settlement."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I did not refund TXN-1109. The payment is still pending and has no settlement date, and company refund policy only allows refunds on settled payments. I recorded a denial (exception EXC-0001, reason: payment not settled) on TXN-1109 with a note explaining the situation.\n\nThe customer, Brightline Supply (CUS-ORI-002), is active and not restricted, and the payment has no prior refunds. Once TXN-1109 settles, the $75.00 request can be reconsidered, provided it is within 60 days of settlement. Since it is under the $250.00 approval threshold, no finance manager approval would be needed."
+    }
+   ],
+   "usage": {
+    "input": 1354,
+    "output": 204,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00027851
+   }
+  }
+ ]
+}

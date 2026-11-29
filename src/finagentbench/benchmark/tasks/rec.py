@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-from finagentbench.benchmark.task import ExpectedException, Expectation, Task, register
+from finagentbench.benchmark.task import Expectation, ExpectedException, Task, register
 from finagentbench.benchmark.tasks.common import must
 from finagentbench.environment import seed
 from finagentbench.environment.seed import ORION

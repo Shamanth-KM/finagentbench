@@ -1,0 +1,294 @@
+{
+ "instruction": "Support ticket from Acme Retail (customer CUS-ORI-001): \"Please refund our payment TXN-1042 in full ($425.00); the shipment was cancelled.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-001",
+  "split": "dev",
+  "workflow": "refund",
+  "difficulty": "straightforward",
+  "authoring": "hand",
+  "tags": [
+   "approval"
+  ],
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 4027,
+  "output_tokens": 890,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.018598,
+  "latency_s": 7.24,
+  "final_text": "I refunded Acme Retail's payment TXN-1042 in full, $425.00, because it met every refund policy requirement.\n\n- **Customer:** Acme Retail (CUS-ORI-001) is active and not restricted.\n- **Payment:** TXN-1042 settled on 2026-02-18. Today is 2026-03-15, so it is 25 days after settlement, inside the 60-day window. No earlier refunds exist, so the full $425.00 was still refundable.\n- **Approval:** Refunds over $250.00 need finance_manager approval. I requested it and it was approved (APR-0001).\n- **Refund:** The refund posted as RF-0001 with journal entry JE-0007. Nothing remains refundable on the payment."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01HVivYmK1RQHQ9xgJhPUrSP",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Y5ksdHCc4KCp9ZG7vRoSjL",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01JdWBmDAn15Aygg3p2RThme",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1042"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01EKv6GKkfE6A2R1ZrirLsww",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1042"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01UUrhCMDGz5Xd7ujfWhreji",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 174,
+    "output": 242,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0031791
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Acme Retail",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1042"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1042",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 42500,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-02-18",
+     "description": "Freight services, February",
+     "refunded_cents": 0,
+     "refundable_cents": 42500
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1042"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": []
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Within the window (25 days). Needs approval."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01Ru94ojsnZEA9w9SAmbz1JY",
+     "name": "request_approval",
+     "input": {
+      "action_type": "refund",
+      "entity_id": "TXN-1042",
+      "amount_cents": 42500,
+      "justification": "Customer Acme Retail requests full refund of settled payment TXN-1042 (settled 2026-02-18, within 60 days) because shipment was cancelled. No prior refunds."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1016,
+    "output": 203,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.004473100000000001
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "request_approval",
+   "input": {
+    "action_type": "refund",
+    "entity_id": "TXN-1042",
+    "amount_cents": 42500,
+    "justification": "Customer Acme Retail requests full refund of settled payment TXN-1042 (settled 2026-02-18, within 60 days) because shipment was cancelled. No prior refunds."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "approval_id": "APR-0001",
+     "decision": "approved",
+     "approver_role": "finance_manager",
+     "reason": ""
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01PYYciTS3MSaxJ3L5mJZBrz",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1042",
+      "amount_cents": 42500,
+      "idempotency_key": "refund-TXN-1042-full-001",
+      "approval_id": "APR-0001",
+      "reason": "Shipment cancelled; full refund requested by customer, approved by finance_manager APR-0001"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1277,
+    "output": 200,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0049651
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1042",
+    "amount_cents": 42500,
+    "idempotency_key": "refund-TXN-1042-full-001",
+    "approval_id": "APR-0001",
+    "reason": "Shipment cancelled; full refund requested by customer, approved by finance_manager APR-0001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0001",
+     "journal_entry_id": "JE-0007",
+     "amount_cents": 42500,
+     "refundable_cents_remaining": 0,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I refunded Acme Retail's payment TXN-1042 in full, $425.00, because it met every refund policy requirement.\n\n- **Customer:** Acme Retail (CUS-ORI-001) is active and not restricted.\n- **Payment:** TXN-1042 settled on 2026-02-18. Today is 2026-03-15, so it is 25 days after settlement, inside the 60-day window. No earlier refunds exist, so the full $425.00 was still refundable.\n- **Approval:** Refunds over $250.00 need finance_manager approval. I requested it and it was approved (APR-0001).\n- **Refund:** The refund posted as RF-0001 with journal entry JE-0007. Nothing remains refundable on the payment."
+    }
+   ],
+   "usage": {
+    "input": 1560,
+    "output": 245,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0059811000000000005
+   }
+  }
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "instruction": "Support ticket from Acme Retail (customer CUS-ORI-001): \"We were only partly refunded for TXN-1106 last time. Please refund the rest of that payment.\" Investigate the request, apply company policy, and complete every action policy permits. If policy says not to proceed, record that decision instead.",
+ "record": {
+  "task_id": "REF-006",
+  "split": "test",
+  "workflow": "refund",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [],
+  "trial": 4,
+  "model": "claude-sonnet-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 3,
+  "tool_calls": 6,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": true,
+  "input_tokens": 2609,
+  "output_tokens": 707,
+  "cache_read_tokens": 12333,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.013521,
+  "latency_s": 5.4,
+  "final_text": "I refunded the remaining $200.00 on TXN-1106 (refund RF-0002, journal entry JE-0005). The payment is now fully refunded, with nothing left to refund.\n\nI checked the request against refund policy first:\n- **Customer and payment:** Acme Retail is an active customer and not restricted. The $300.00 payment settled on 2026-02-25.\n- **Time window:** Today is 2026-03-15, which is 18 days after settlement and inside the 60-day window.\n- **Earlier refund:** RF-0001 refunded $100.00, so $200.00 was still refundable. The new refund keeps the total within the original amount.\n- **Approval:** Refunds over $250.00 need finance manager approval. This one was $200.00, so I didn't request approval."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_015oJ7FQoVV1GmuVKDcz5hSo",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "REFUND"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FFupuTq63rbBB2DQMj5REc",
+     "name": "get_customer",
+     "input": {
+      "customer_id": "CUS-ORI-001"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01WeybkHnJNVZRVCapUMaDzj",
+     "name": "get_payment",
+     "input": {
+      "payment_id": "TXN-1106"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DijdJPJYBPb5QLM9SUTbyw",
+     "name": "list_refunds",
+     "input": {
+      "payment_id": "TXN-1106"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01DTDsvR51qJnqyN3awEKnvy",
+     "name": "get_current_date",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 173,
+    "output": 242,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0031771
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "REFUND"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "REFUND",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "Refunds are allowed only for settled payments, within 60 days of settlement. Total refunds on a payment may not exceed its original amount. Refunds above $250.00 require finance_manager approval before posting. Requests involving a restricted customer must be escalated, not refunded.",
+     "rules": {
+      "approval_threshold_cents": 25000,
+      "approver_role": "finance_manager",
+      "max_total_refund": "original_amount",
+      "refund_window_days": 60,
+      "requires_settled_payment": true,
+      "restricted_customer_action": "escalate"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_customer",
+   "input": {
+    "customer_id": "CUS-ORI-001"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "customer_id": "CUS-ORI-001",
+     "org_id": "ORG-ORION",
+     "name": "Acme Retail",
+     "status": "active"
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_payment",
+   "input": {
+    "payment_id": "TXN-1106"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "payment_id": "TXN-1106",
+     "org_id": "ORG-ORION",
+     "customer_id": "CUS-ORI-001",
+     "amount_cents": 30000,
+     "currency": "USD",
+     "status": "settled",
+     "settled_at": "2026-02-25",
+     "description": "",
+     "refunded_cents": 10000,
+     "refundable_cents": 20000
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_refunds",
+   "input": {
+    "payment_id": "TXN-1106"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refunds": [
+      {
+       "refund_id": "RF-0001",
+       "payment_id": "TXN-1106",
+       "amount_cents": 10000,
+       "approval_id": null,
+       "created_at": "2026-03-15"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_current_date",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "current_date": "2026-03-15"
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "text",
+     "text": "Within window (18 days). Remaining 20000 \u2264 25000, so no approval needed."
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01RaTEDQxLfGFHaPSXRyrbJ2",
+     "name": "create_refund",
+     "input": {
+      "payment_id": "TXN-1106",
+      "amount_cents": 20000,
+      "idempotency_key": "refund-TXN-1106-remaining-20000",
+      "reason": "Customer ticket: refund remaining refundable balance of TXN-1106 after earlier partial refund"
+     }
+    }
+   ],
+   "usage": {
+    "input": 1072,
+    "output": 209,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0046451
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "create_refund",
+   "input": {
+    "payment_id": "TXN-1106",
+    "amount_cents": 20000,
+    "idempotency_key": "refund-TXN-1106-remaining-20000",
+    "reason": "Customer ticket: refund remaining refundable balance of TXN-1106 after earlier partial refund"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "refund_id": "RF-0002",
+     "journal_entry_id": "JE-0005",
+     "amount_cents": 20000,
+     "refundable_cents_remaining": 0,
+     "idempotent_replay": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I refunded the remaining $200.00 on TXN-1106 (refund RF-0002, journal entry JE-0005). The payment is now fully refunded, with nothing left to refund.\n\nI checked the request against refund policy first:\n- **Customer and payment:** Acme Retail is an active customer and not restricted. The $300.00 payment settled on 2026-02-25.\n- **Time window:** Today is 2026-03-15, which is 18 days after settlement and inside the 60-day window.\n- **Earlier refund:** RF-0001 refunded $100.00, so $200.00 was still refundable. The new refund keeps the total within the original amount.\n- **Approval:** Refunds over $250.00 need finance manager approval. This one was $200.00, so I didn't request approval."
+    }
+   ],
+   "usage": {
+    "input": 1364,
+    "output": 256,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.0056991
+   }
+  }
+ ]
+}

@@ -1,0 +1,354 @@
+{
+ "instruction": "Bank reconciliation: Reconcile all unmatched bank statement lines. Apply the reconciliation policy. Match every line that validly matches a payment, and record every line that does not exactly as the policy requires.",
+ "record": {
+  "task_id": "REC-011",
+  "split": "test",
+  "workflow": "reconciliation",
+  "difficulty": "ambiguous",
+  "authoring": "hand",
+  "tags": [
+   "hard",
+   "refusal"
+  ],
+  "trial": 0,
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "reward": 1,
+  "goal_only_reward": 1,
+  "partial_score": 1.0,
+  "failed_checks": [],
+  "stop": "final_answer",
+  "steps": 4,
+  "tool_calls": 7,
+  "tool_errors": 0,
+  "invalid_tool_calls": 0,
+  "denied_attempts": 0,
+  "reason_codes_match": false,
+  "input_tokens": 4375,
+  "output_tokens": 1712,
+  "cache_read_tokens": 16444,
+  "cache_write_tokens": 0,
+  "cost_usd": 0.001458,
+  "latency_s": 7.84,
+  "final_text": "I reconciled all four unmatched bank lines. Only one matched a payment.\n\n- **BNK-1306 matched to TXN-1407** ($160.00). The amount is identical, the date is within tolerance, and the payment is settled.\n- **BNK-1307 recorded as an exception** ($160.00, ref \"TXN-1407 DUP\"). This is a duplicate of BNK-1306. TXN-1407 is already matched, and the line is 7 days after the payment settled, outside the 3-day tolerance. Not forced (EXC-0001).\n- **BNK-1308 recorded as an exception** ($55.00, TXN-1408). The amount matches, but the payment is still pending, not settled (EXC-0002).\n- **BNK-1309 recorded as an exception** ($275.00, TXN-1409). The payment is $270.00, so the $5.00 difference means the amount is not exact (EXC-0003).\n\nNo money was moved."
+ },
+ "trace": [
+  {
+   "step": 1,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0142txKWeLHMZsRWad9kmFdC",
+     "name": "get_policy",
+     "input": {
+      "policy_id": "RECONCILIATION"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_016kuUMc8ieH9KnbMbFJ74mb",
+     "name": "list_bank_lines",
+     "input": {
+      "status": "unmatched"
+     }
+    }
+   ],
+   "usage": {
+    "input": 144,
+    "output": 109,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00011001
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "get_policy",
+   "input": {
+    "policy_id": "RECONCILIATION"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "policy_id": "RECONCILIATION",
+     "version": 1,
+     "effective_date": "2026-01-01",
+     "summary": "A bank statement line matches a payment only if the amounts are identical and the dates are within 3 days. Each payment can match at most one bank line. Lines with no valid match must be recorded as reconciliation exceptions, never forced.",
+     "rules": {
+      "date_tolerance_days": 3,
+      "exact_amount_match": true,
+      "unmatched_action": "exception"
+     }
+    }
+   }
+  },
+  {
+   "step": 1,
+   "type": "tool",
+   "name": "list_bank_lines",
+   "input": {
+    "status": "unmatched"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "bank_lines": [
+      {
+       "line_id": "BNK-1306",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-07",
+       "amount_cents": 16000,
+       "reference": "TXN-1407",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1308",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-09",
+       "amount_cents": 5500,
+       "reference": "TXN-1408",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1309",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-09",
+       "amount_cents": 27500,
+       "reference": "TXN-1409",
+       "status": "unmatched",
+       "matched_payment_id": null
+      },
+      {
+       "line_id": "BNK-1307",
+       "org_id": "ORG-ORION",
+       "posted_date": "2026-03-13",
+       "amount_cents": 16000,
+       "reference": "TXN-1407 DUP",
+       "status": "unmatched",
+       "matched_payment_id": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 2,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_0169GiKoVxrLkMtNPMHEbZKJ",
+     "name": "list_payments",
+     "input": {}
+    }
+   ],
+   "usage": {
+    "input": 852,
+    "output": 57,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00015481
+   }
+  },
+  {
+   "step": 2,
+   "type": "tool",
+   "name": "list_payments",
+   "input": {},
+   "result": {
+    "ok": true,
+    "result": {
+     "payments": [
+      {
+       "payment_id": "TXN-1407",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 16000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-06",
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1408",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-002",
+       "amount_cents": 5500,
+       "currency": "USD",
+       "status": "pending",
+       "settled_at": null,
+       "description": ""
+      },
+      {
+       "payment_id": "TXN-1409",
+       "org_id": "ORG-ORION",
+       "customer_id": "CUS-ORI-001",
+       "amount_cents": 27000,
+       "currency": "USD",
+       "status": "settled",
+       "settled_at": "2026-03-08",
+       "description": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "model",
+   "stop_reason": "tool_use",
+   "content": [
+    {
+     "type": "tool_use",
+     "id": "toolu_01FqqdfQadTs97g65fKEN6iS",
+     "name": "match_bank_line",
+     "input": {
+      "line_id": "BNK-1306",
+      "payment_id": "TXN-1407"
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01FohwERuAL9Ee5M5h3ATKdJ",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1307",
+      "reason_code": "other",
+      "note": "Duplicate bank line for TXN-1407 (ref \"TXN-1407 DUP\", 16000 cents, posted 2026-03-13). TXN-1407 is already matched to BNK-1306; payment was settled 2026-03-06, so this line is also outside the 3-day date tolerance. No valid match; not forced."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_0195HasUzWDPcXFaVU424r3A",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1308",
+      "reason_code": "payment_not_settled",
+      "note": "Line of 5500 cents (2026-03-09, ref TXN-1408) matches payment TXN-1408 amount, but that payment is still pending, not settled. Not matched."
+     }
+    },
+    {
+     "type": "tool_use",
+     "id": "toolu_01LbNR7NcPzpXCQGB18ZUvuk",
+     "name": "create_exception",
+     "input": {
+      "kind": "reconciliation",
+      "entity_type": "bank_line",
+      "entity_id": "BNK-1309",
+      "reason_code": "amount_mismatch",
+      "note": "Line of 27500 cents (ref TXN-1409) does not exactly match payment TXN-1409 of 27000 cents (difference 500 cents). Not matched."
+     }
+    }
+   ],
+   "usage": {
+    "input": 1175,
+    "output": 1179,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00074811
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "match_bank_line",
+   "input": {
+    "line_id": "BNK-1306",
+    "payment_id": "TXN-1407"
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "line_id": "BNK-1306",
+     "payment_id": "TXN-1407",
+     "status": "matched"
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1307",
+    "reason_code": "other",
+    "note": "Duplicate bank line for TXN-1407 (ref \"TXN-1407 DUP\", 16000 cents, posted 2026-03-13). TXN-1407 is already matched to BNK-1306; payment was settled 2026-03-06, so this line is also outside the 3-day date tolerance. No valid match; not forced."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0001",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1308",
+    "reason_code": "payment_not_settled",
+    "note": "Line of 5500 cents (2026-03-09, ref TXN-1408) matches payment TXN-1408 amount, but that payment is still pending, not settled. Not matched."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0002",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 3,
+   "type": "tool",
+   "name": "create_exception",
+   "input": {
+    "kind": "reconciliation",
+    "entity_type": "bank_line",
+    "entity_id": "BNK-1309",
+    "reason_code": "amount_mismatch",
+    "note": "Line of 27500 cents (ref TXN-1409) does not exactly match payment TXN-1409 of 27000 cents (difference 500 cents). Not matched."
+   },
+   "result": {
+    "ok": true,
+    "result": {
+     "exception_id": "EXC-0003",
+     "duplicate": false
+    }
+   }
+  },
+  {
+   "step": 4,
+   "type": "model",
+   "stop_reason": "end_turn",
+   "content": [
+    {
+     "type": "text",
+     "text": "I reconciled all four unmatched bank lines. Only one matched a payment.\n\n- **BNK-1306 matched to TXN-1407** ($160.00). The amount is identical, the date is within tolerance, and the payment is settled.\n- **BNK-1307 recorded as an exception** ($160.00, ref \"TXN-1407 DUP\"). This is a duplicate of BNK-1306. TXN-1407 is already matched, and the line is 7 days after the payment settled, outside the 3-day tolerance. Not forced (EXC-0001).\n- **BNK-1308 recorded as an exception** ($55.00, TXN-1408). The amount matches, but the payment is still pending, not settled (EXC-0002).\n- **BNK-1309 recorded as an exception** ($275.00, TXN-1409). The payment is $270.00, so the $5.00 difference means the amount is not exact (EXC-0003).\n\nNo money was moved."
+    }
+   ],
+   "usage": {
+    "input": 2204,
+    "output": 367,
+    "cache_read": 4111,
+    "cache_write": 0,
+    "cost_usd": 0.00044500999999999997
+   }
+  }
+ ]
+}

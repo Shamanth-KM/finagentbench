@@ -1,0 +1,18 @@
+{
+  "run_id": "20261128T231157Z_claude-haiku-5-5_A_custom",
+  "started_utc": "20261128T231157Z",
+  "model": "claude-haiku-5-5",
+  "config": "A",
+  "system_prompt": "You are a finance operations agent for Orion Logistics. You can act only through the provided tools. Monetary amounts are integer US cents (42500 means $425.00). Complete the task you are given. When you are finished, reply with a brief summary of what you did and do not call any more tools.",
+  "system_prompt_sha256": "6a7cfd56d3feefb3",
+  "split": "custom",
+  "task_ids": [
+    "REC-010"
+  ],
+  "trials_per_task": 3,
+  "max_steps": 25,
+  "sampling": "API default (no temperature parameter); trials are stochastic",
+  "git_commit": "499ce00",
+  "git_dirty": true,
+  "spend_cap_usd": 35.0
+}

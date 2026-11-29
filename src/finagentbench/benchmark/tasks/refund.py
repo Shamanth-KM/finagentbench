@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 
-import json
-
 from finagentbench.benchmark.task import (
-    ALL_KINDS, ExpectedException, ExpectedRefund, Expectation, Task, register,
+    ALL_KINDS,
+    Expectation,
+    ExpectedException,
+    ExpectedRefund,
+    Task,
+    register,
 )
 from finagentbench.benchmark.tasks.common import must
 from finagentbench.environment import db, seed
 from finagentbench.environment.seed import ORION
-
 
 # ---------- REF-001: eligible refund above the approval threshold (the FIN-017 example) ----------
 
